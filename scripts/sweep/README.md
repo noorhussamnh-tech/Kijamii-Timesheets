@@ -58,17 +58,26 @@ It also re-reads `leave.json` and flags anybody on it who has logged in the last
 ten days. That one is tagged `fix`: the routine is expected to correct it and
 commit, not to report it and move on.
 
-## When it mails
+## Who hears about what
 
-Sunday to Thursday its findings ride at the top of the daily adoption mail,
-which is itself the proof the routine ran. Friday and Saturday it mails only on
-an `alarm` or a `fix`, and otherwise says nothing at all.
+Nothing this directory produces is ever seen by anyone but Noor. The daily mail
+to her and her two colleagues is a single line and a link to the page; it
+carries no figures and no mention of a check, an alarm or a fix, because it is a
+business report from her to her team and not a status report about the tooling.
 
-`sweep.py` can also stand alone: run by itself it mails only on an alarm or a
-fix, plus once a week on a Sunday whatever happens, so that an absence of mail
-can be told apart from a routine that has quietly stopped. That heartbeat is
-unused while the sweep rides inside the daily report, which arrives every
-working morning regardless.
+When the sweep finds anything at all, the group mail is not sent and the page is
+not published. A private mail goes to Noor alone with the detail, and the report
+waits until the data is right. A late report costs a day. A report that explains
+its own faults to her colleagues costs her more than that, which is the lesson
+of 30 November: a check asserted that the like-for-like window must have as many
+working days as the current month, November had 22 and October only ever had 21,
+and the mail went out to all three of them with NEEDS ATTENTION in the subject
+over a fault that did not exist.
+
+So a check that can fire on correct behaviour is not a safe check. Three of them
+could, and the drill in this directory now covers eight cases: the three that
+misfired, the genuine split that prompted the sweep in the first place, and the
+boundaries either side of each.
 
 ## What it will not do
 
