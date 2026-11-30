@@ -69,11 +69,15 @@ def invariants(pp):
                         "the panes sum %s h for %s, the month row says %s h -- the same month, "
                         "two different answers" % (h(mtd), mo.get("label"), h(cur.get("hours"))),
                         None, abs(float(mtd) - float(cur.get("hours") or 0))))
+        # The month row measures capacity from each team's own launch date, so a
+        # team that went live mid-month legitimately lowers it below the flat
+        # assumption. Only the other direction is impossible: the month row can
+        # never assume MORE of somebody than a full month of them.
         cap = float(mo.get("cap") or 0) * len(people)
-        if not near(cap, cur.get("cap")):
-            out.append(("alarm", "Month to date and month-over-month assume different capacity",
-                        "%s h against %s h" % (h(cap), h(cur.get("cap"))),
-                        None, abs(cap - float(cur.get("cap") or 0))))
+        if float(cur.get("cap") or 0) - cap > 0.005:
+            out.append(("alarm", "The month row assumes more capacity than a full month holds",
+                        "%s h against a ceiling of %s h" % (h(cur.get("cap")), h(cap)),
+                        None, float(cur.get("cap") or 0) - cap))
 
     alltime = sum(float(p.get("hours") or 0) for p in people)
     inmonths = sum(float(m.get("hours") or 0) for m in months)
@@ -82,19 +86,38 @@ def invariants(pp):
                     "%s h across the months, %s h in total" % (h(inmonths), h(alltime)),
                     None, inmonths - alltime))
 
+    # The like-for-like window matches this month's elapsed working days, but it
+    # cannot stretch past the end of a shorter month. On 30 November there are
+    # 22 elapsed working days and October only ever had 21, so stopping at 21 is
+    # the comparison being honest about the calendar.
+    #
+    # This fired as an alarm on 30 November and was wrong. A window shorter than
+    # this month is only a fault when last month HAD the days and they were not
+    # used; longer is impossible and always a fault.
     pv = pp.get("prev_pace") or {}
-    if pv and mo.get("days") and pv.get("days") and int(pv["days"]) != int(mo["days"]):
-        out.append(("alarm", "The like-for-like comparison is not like for like",
-                    "this month has %s elapsed working days, the comparison window has %s"
-                    % (mo["days"], pv["days"]), None, None))
+    if pv.get("days") and mo.get("days"):
+        want, got = int(mo["days"]), int(pv["days"])
+        full = int(pv.get("full_days") or 0)
+        if got > want:
+            out.append(("alarm", "The comparison window is longer than the month it compares",
+                        "this month has %d elapsed working days, the window has %d"
+                        % (want, got), None, None))
+        elif got < want and full >= want:
+            out.append(("alarm", "The comparison window is short of days it could have used",
+                        "this month has %d elapsed working days and last month had %d, "
+                        "but the window only used %d" % (want, full, got), None, None))
 
     for p in people:
         if not p.get("name") or not p.get("team"):
             out.append(("alarm", "A person in the cohort has no name or no team",
                         json.dumps({k: p.get(k) for k in ("name", "team", "seat")}), None, None))
-        if float(p.get("lcap") or 0) <= 0:
-            out.append(("alarm", "A person has no capacity since launch",
-                        "%s, launched %s" % (p.get("name"), p.get("launch")), None, None))
+        # Zero runway is normal on somebody's first day. It is only a fault when
+        # they have logged hours against it, because every rate involving them
+        # is then a division by zero.
+        if float(p.get("lcap") or 0) <= 0 and float(p.get("lhours") or 0) > 0:
+            out.append(("alarm", "A person has logged hours against no capacity",
+                        "%s, launched %s, %s h" % (p.get("name"), p.get("launch"),
+                                                   h(p.get("lhours"))), None, None))
     return out
 
 

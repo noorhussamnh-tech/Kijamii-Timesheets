@@ -387,6 +387,13 @@ select jsonb_build_object(
         'month', to_char(ps, 'YYYY-MM'),
         'label', to_char(ps, 'FMDD Mon') || ' – ' || to_char(pe, 'FMDD Mon'),
         'days',  (select count(*) from pmdays where d <= pe),
+        -- Working days last month had in total. The window above stops at the
+        -- same number of elapsed days as this month, but it cannot stretch past
+        -- the end of a shorter month: on 30 November there are 22 elapsed
+        -- working days and October only ever had 21. That is the comparison
+        -- being honest about a calendar, not a fault, and the sweep needs this
+        -- number to tell the two apart.
+        'full_days', (select count(*) from pmdays),
         'cap',   (select coalesce(sum(ts_assumed_hours(greatest(ps, c.launch), pe, 40)), 0)
                     from cohort c join ts_employees e on e.email = c.email),
         'hours', coalesce((select sum(x.hours) from ts_entries x
