@@ -84,3 +84,80 @@ wb.save("Kijamii timesheet mastersheet.xlsx")
 print("tabs: %s" % " | ".join(wb.sheetnames))
 print("Entries: %d rows, %.2f hours, headers on row 1" % (len(rows), total))
 assert abs(total - sum(float(r["h"]) for r in rows)) < 0.005
+
+# ===================================================== Account x person
+# Brought back, built differently. The first version was a cross-tab of SUMIFS
+# with headers rotated ninety degrees and a control cell driving every figure.
+# This one is plain values with headers on row 1, and the month is a column
+# rather than a setting -- so it reads as a matrix, filters like a table, and
+# a pivot can still consume it.
+import collections
+
+wb = load_workbook("Kijamii timesheet mastersheet.xlsx")
+if "Account x person" in wb.sheetnames:
+    del wb["Account x person"]
+ws = wb.create_sheet("Account x person")
+
+cell = collections.defaultdict(float)     # (month, account, person) -> hours
+tot_ap = collections.defaultdict(float)   # (month, account) -> hours
+months_seen = collections.defaultdict(set)
+for r in rows:
+    acct, mkt, src = resolve(r["c"], r.get("o"), r.get("mk"))
+    mo, who, h = r["d"][:7], r["p"], float(r["h"])
+    for key in (mo, "All months"):
+        cell[(key, acct, who)] += h
+        tot_ap[(key, acct)] += h
+        months_seen[acct].add(key)
+
+people = sorted({r["p"] for r in rows})
+rank = collections.defaultdict(float)
+for (mo, acct), h in tot_ap.items():
+    if mo == "All months":
+        rank[acct] = h
+accounts = sorted(rank, key=lambda a: -rank[a])
+months = ["All months"] + sorted({r["d"][:7] for r in rows})
+
+hdr = ["Month", "Account", "Total"] + people
+for i, name in enumerate(hdr, 1):
+    c = ws.cell(row=1, column=i, value=name)
+    c.font, c.fill = HEAD, FILLH
+    c.alignment = Alignment(horizontal="left", vertical="bottom", wrap_text=True)
+    ws.column_dimensions[get_column_letter(i)].width = (11 if i == 1 else
+                                                        26 if i == 2 else
+                                                        10 if i == 3 else 12)
+ws.row_dimensions[1].height = 42
+
+i = 2
+for mo in months:
+    for acct in accounts:
+        if mo not in months_seen[acct]:
+            continue
+        ws.cell(row=i, column=1, value=mo).font = INK
+        ws.cell(row=i, column=2, value=acct).font = INK
+        c = ws.cell(row=i, column=3, value=round(tot_ap[(mo, acct)], 2))
+        c.font, c.number_format = Font(name="Arial", size=10, bold=True), "0.00"
+        for j, who in enumerate(people):
+            v = cell.get((mo, acct, who), 0.0)
+            if v:
+                c = ws.cell(row=i, column=4 + j, value=round(v, 2))
+                c.font, c.number_format = INK, "0.00"
+        i += 1
+
+ws.auto_filter.ref = "A1:%s%d" % (get_column_letter(len(hdr)), i - 1)
+ws.freeze_panes = "D2"
+ws.cell(row=i + 1, column=1,
+        value=("Filter column A: \"All months\" gives the whole period, or pick a month. "
+               "Blank means that person logged nothing on that account.")).font = \
+    Font(name="Arial", size=9, color="595959")
+
+order = ["Read me", "Entries", "Account x person", "Master data",
+         "Dedication vs plan", "By account", "Not logging", "Data quality"]
+wb._sheets = [wb[n] for n in order if n in wb.sheetnames] + \
+             [s for s in wb._sheets if s.title not in order]
+wb.save("Kijamii timesheet mastersheet.xlsx")
+print("tabs: %s" % " | ".join(wb.sheetnames))
+print("Account x person: %d rows, %d accounts, %d people"
+      % (i - 2, len(accounts), len(people)))
+chk = sum(v for (mo, a, p), v in cell.items() if mo == "All months")
+print("matrix hours: %.2f" % chk)
+assert abs(chk - sum(float(r["h"]) for r in rows)) < 0.005, "matrix lost hours"

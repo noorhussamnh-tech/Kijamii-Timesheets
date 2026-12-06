@@ -40,6 +40,20 @@ resolved to, so a mapping can always be checked against the raw string.
 
 Do not add a title row to this tab.
 
+## Account x person is back, built differently
+
+Deleting it was the wrong fix. It was unusable because it was a cross-tab of
+SUMIFS with headers rotated ninety degrees and a control cell driving every
+figure -- not because a person-by-account view is a bad thing to want.
+
+It is now plain values, headers on row 1, names written straight across, and
+the month is a **column** rather than a setting. Filter column A for
+"All months" or for one month. That reads as a matrix, filters like a table,
+and a pivot can still consume it -- so it does not have to be chosen over the
+Entries tab.
+
+Every build asserts the matrix totals equal the live total before writing.
+
 ## Accounts, not spellings
 
 Rows whose client is the Other placeholder are resolved through
