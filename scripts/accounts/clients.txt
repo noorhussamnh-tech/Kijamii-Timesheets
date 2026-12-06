@@ -1,0 +1,69 @@
+# The real client list from ts_clients. A typed name matching one of these is
+# that client -- the hours belong with it, not in a parallel account.
+Al-Ahli
+AlHoboob
+Allianz
+Amana Foods
+AS Roma
+Asfour Crystal
+Atletico Bilbao
+Bainkom
+Baskin Robbins
+Bayern Munich
+Bioderma
+Brazilian Microblading
+BTC
+Bundes Liga
+Bundes Liga-FR
+Burger King
+California Garden
+Carrefour
+Castrol Oil
+Changan
+City Edge
+Costa
+Deepal
+Dettol
+EBC
+ENBD
+EZ Bank
+Fawry
+GAC
+Garnier
+GB Bus
+GB Corp
+Glade
+Glycolic Gloss
+Google
+Gulf Oil
+H&S
+Hana
+Indomie
+Keeta
+KFH
+KIA
+La Poire
+Limitless Naturals
+MYF
+Netflix
+NewCastle
+Opella
+Oppo
+Orange Corners
+PlayStation
+Popeye's
+PUBG
+Rauch
+Saldwich
+Sanofi
+Seera
+ShoeMart
+Spotify
+Tadum
+Tim Hortons
+TTCX
+Valmore
+Visa
+Yango Play
+Yasmina
+Zahran

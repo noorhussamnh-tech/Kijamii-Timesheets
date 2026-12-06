@@ -2,7 +2,7 @@
   "accounts": {
     "arla": {
       "name": "Arla",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 516.5,
       "variants": [
@@ -19,7 +19,7 @@
     },
     "suez canal bank": {
       "name": "Suez Canal Bank",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 241.0,
       "variants": [
@@ -34,7 +34,7 @@
     },
     "puck": {
       "name": "Puck",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 204.25,
       "variants": [
@@ -45,7 +45,7 @@
     },
     "magrabi": {
       "name": "Magrabi",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 143.0,
       "variants": [
@@ -56,10 +56,11 @@
     },
     "yeoodles": {
       "name": "Yoodles",
-      "market": null,
+      "market": "EG",
       "kind": "account",
-      "hours": 133.5,
+      "hours": 134.5,
       "variants": [
+        "Noodles",
         "Yoodles",
         "yeoodles",
         "yoodles"
@@ -67,7 +68,7 @@
     },
     "himalaya": {
       "name": "Himalaya",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 117.5,
       "variants": [
@@ -79,7 +80,7 @@
     },
     "dr beckman": {
       "name": "Dr Beckmann",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 30.5,
       "variants": [
@@ -90,7 +91,7 @@
     },
     "adnoc": {
       "name": "ADNOC",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 29.0,
       "variants": [
@@ -99,7 +100,7 @@
     },
     "doliprane": {
       "name": "Doliprane",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 19.0,
       "variants": [
@@ -108,17 +109,18 @@
     },
     "changan": {
       "name": "Changan",
-      "market": null,
+      "market": "KSA",
       "kind": "account",
       "hours": 18.0,
       "variants": [
         "Changan",
         "changan"
-      ]
+      ],
+      "existing_client": "Changan"
     },
     "pledge": {
       "name": "Pledge",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 13.5,
       "variants": [
@@ -127,7 +129,7 @@
     },
     "clear": {
       "name": "Clear",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 9.5,
       "variants": [
@@ -136,7 +138,7 @@
     },
     "aud": {
       "name": "AUD",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 7.5,
       "variants": [
@@ -146,7 +148,7 @@
     },
     "americain tourister": {
       "name": "American Tourister",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 7.0,
       "variants": [
@@ -157,7 +159,7 @@
     },
     "armani": {
       "name": "Armani",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 4.25,
       "variants": [
@@ -165,18 +167,19 @@
       ]
     },
     "myf": {
-      "name": "Myf",
-      "market": null,
+      "name": "MYF",
+      "market": "EG",
       "kind": "account",
       "hours": 4.0,
       "variants": [
         "myf",
         "myf kijami post"
-      ]
+      ],
+      "existing_client": "MYF"
     },
     "lansinoh": {
       "name": "Lansinoh",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 4.0,
       "variants": [
@@ -186,7 +189,7 @@
     },
     "kijamii": {
       "name": "Kijamii",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 3.0,
       "variants": [
@@ -194,17 +197,18 @@
       ]
     },
     "event award garnier": {
-      "name": "Event Award Garnier",
-      "market": null,
+      "name": "Garnier",
+      "market": "EG",
       "kind": "account",
       "hours": 3.0,
       "variants": [
         "event award garnier"
-      ]
+      ],
+      "existing_client": "Garnier"
     },
     "aast": {
       "name": "AAST",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 3.0,
       "variants": [
@@ -213,7 +217,7 @@
     },
     "al arabia": {
       "name": "Al Arabia",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 3.0,
       "variants": [
@@ -223,7 +227,7 @@
     },
     "aub": {
       "name": "AUB",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 2.5,
       "variants": [
@@ -232,7 +236,7 @@
     },
     "loreal": {
       "name": "Loreal",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 2.0,
       "variants": [
@@ -241,7 +245,7 @@
     },
     "midea": {
       "name": "Midea",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 2.0,
       "variants": [
@@ -250,7 +254,7 @@
     },
     "bepanthen": {
       "name": "Bepanthen",
-      "market": null,
+      "market": "KSA",
       "kind": "account",
       "hours": 1.5,
       "variants": [
@@ -259,7 +263,7 @@
     },
     "zenhr": {
       "name": "ZenHr",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 1.0,
       "variants": [
@@ -268,7 +272,7 @@
     },
     "bayer": {
       "name": "Bayer Pitch",
-      "market": null,
+      "market": "KSA",
       "kind": "account",
       "hours": 1.0,
       "variants": [
@@ -277,29 +281,21 @@
     },
     "baskin robbins": {
       "name": "Baskin Robbins",
-      "market": null,
+      "market": "UAE",
       "kind": "account",
       "hours": 1.0,
       "variants": [
         "Baskin Robbins"
-      ]
+      ],
+      "existing_client": "Baskin Robbins"
     },
     "metlife": {
       "name": "Metlife",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 1.0,
       "variants": [
         "Metlife"
-      ]
-    },
-    "noodles": {
-      "name": "Noodles",
-      "market": null,
-      "kind": "account",
-      "hours": 1.0,
-      "variants": [
-        "Noodles"
       ]
     },
     "glade": {
@@ -309,11 +305,12 @@
       "hours": 1.0,
       "variants": [
         "Glade"
-      ]
+      ],
+      "existing_client": "Glade"
     },
     "e and": {
       "name": "E&",
-      "market": null,
+      "market": "EG",
       "kind": "account",
       "hours": 0.5,
       "variants": [
@@ -372,16 +369,5 @@
       "hours": 1.0
     }
   ],
-  "review": [
-    {
-      "a": "noodles",
-      "b": "yeoodles",
-      "similarity": 0.8
-    },
-    {
-      "a": "noodles",
-      "b": "yoodles",
-      "similarity": 0.857
-    }
-  ]
+  "review": []
 }

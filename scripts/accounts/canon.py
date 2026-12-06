@@ -25,6 +25,8 @@ from difflib import SequenceMatcher
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAP = os.path.join(HERE, "accounts.json")
+MARKETS = os.path.join(HERE, "markets.tsv")
+CLIENTS = os.path.join(HERE, "clients.txt")
 
 # Merge without asking at or above this similarity; flag for review above FLAG.
 MERGE, FLAG = 0.88, 0.78
@@ -37,6 +39,8 @@ ALIASES = {
     "elarbia": "al arabia",
     "at": "american tourister",
     "myf kijami": "myf",
+    # Noor: Noodles was a typo of Yoodles.
+    "noodles": "yoodles",
 }
 
 # Words that carry no identity. "Arla Pitch" and "Arla" are the same client, and
@@ -84,8 +88,11 @@ def same(a, b):
     if a == b:
         return True
     # A prefix that long is a spelling, not a coincidence: Arla / Arla Foods.
-    if (a.startswith(b) or b.startswith(a)) and min(len(a), len(b)) >= 4:
-        return True
+    # But it has to end on a word boundary, or "Bayer" swallows "Bayern Munich".
+    if min(len(a), len(b)) >= 4:
+        lo, hi = sorted((a, b), key=len)
+        if hi.startswith(lo) and (len(hi) == len(lo) or hi[len(lo)] == " "):
+            return True
     # Shared stem with both names about as long: Himalia / Himalaya.
     p = os.path.commonprefix([a, b])
     if len(p) >= 5 and max(len(a), len(b)) <= len(p) + 3:
@@ -178,6 +185,74 @@ def cluster(rows):
     return groups, flagged, shared
 
 
+def load_clients():
+    """The real dropdown clients, so a typed name that is already one of them
+    joins it instead of starting a rival account. People type names that were
+    there to pick -- MYF, Changan, Garnier, Glade, Baskin Robbins all arrived
+    as free text while sitting in the list."""
+    if not os.path.exists(CLIENTS):
+        return []
+    out = []
+    with open(CLIENTS, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                out.append(line)
+    return out
+
+
+def tag_existing(data):
+    """Point accounts that are really dropdown clients at the client's spelling."""
+    by_norm = {norm(c): c for c in load_clients()}
+    merged = []
+    for key, acct in data["accounts"].items():
+        hit = by_norm.get(key) or by_norm.get(norm(acct["name"]))
+        if not hit:
+            words = set(key.split())
+            for cn, c in by_norm.items():
+                shared = words & set(cn.split())
+                if same(key, cn) or (shared and max(len(w) for w in shared) >= 6):
+                    hit = c
+                    break
+        if hit:
+            acct["existing_client"] = hit
+            merged.append((acct["name"], hit, acct["hours"]))
+            acct["name"] = hit
+    return merged
+
+
+def load_markets():
+    """Noor's account -> market attributions, keyed by name rather than by
+    cluster id: the ids change when clustering improves, her decisions do not."""
+    out = []
+    if not os.path.exists(MARKETS):
+        return out
+    with open(MARKETS, encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            parts = line.rstrip("\n").split("\t")
+            out.append((parts[0].strip(),
+                        (parts[1].strip() if len(parts) > 1 else "") or None))
+    return out
+
+
+def apply_markets(data):
+    """Returns the attributions that matched nothing, and accounts still blank."""
+    unmatched = []
+    for name, market in load_markets():
+        key = match(name, data)
+        if key is None:
+            unmatched.append(name)
+        else:
+            data["accounts"][key]["market"] = market
+    missing = [a["name"] for a in data["accounts"].values()
+               if a["market"] is None and not a.get("existing_client")
+               and a["name"].lower() not in
+               {n.lower() for n, m in load_markets() if m is None}]
+    return unmatched, missing
+
+
 def build(rows):
     groups, flagged, shared = cluster(rows)
     accounts, internal = {}, []
@@ -213,12 +288,24 @@ def build(rows):
 
 
 def match(typed, data):
-    """Which canonical account a typed string belongs to, or None."""
+    """Which canonical account a typed string belongs to, or None.
+
+    More generous than `same`, deliberately. This resolves a name a human wrote
+    ("Beckman" for Dr Beckmann) against the account list, and a miss is reported
+    rather than silent. `same` decides whether to merge two accounts, where
+    being generous would fuse two real clients, so it stays strict.
+    """
     n = alias(norm(typed))
     for key, acct in data["accounts"].items():
-        if n == key or typed in acct["variants"]:
+        if n == key or typed in acct["variants"] or same(n, key):
             return key
-        if same(n, key):
+    # One distinctive word of the account's name is enough: "Garnier" for
+    # "Event Award Garnier". Six characters keeps "Bank" off Suez Canal Bank.
+    for key in data["accounts"]:
+        words = set(key.split())
+        if len(n) >= 6 and n in words:
+            return key
+        if len(words & set(n.split())) and min(len(w) for w in (words & set(n.split()))) >= 6:
             return key
     return None
 
@@ -231,6 +318,8 @@ def main():
 
     if init:
         data = build(rows)
+        merged = tag_existing(data)
+        unmatched, missing = apply_markets(data)
         with open(MAP, "w", encoding="utf-8") as fh:
             json.dump(data, fh, indent=2, ensure_ascii=False)
             fh.write("\n")
@@ -241,10 +330,20 @@ def main():
         print("internal / non-client: %s hours across %d labels"
               % (data["internal"]["hours"], len(data["internal"]["variants"])))
         print("rows naming two accounts: %d" % len(data["shared_rows"]))
-        print("pairs needing a human: %d\n" % len(data["review"]))
-        print("%-26s %9s  %s" % ("ACCOUNT", "HOURS", "SPELLINGS"))
+        print("pairs needing a human: %d" % len(data["review"]))
+        if merged:
+            print("ALREADY IN THE DROPDOWN (hours join the real client):")
+            for was, now, h in sorted(merged, key=lambda m: -m[2]):
+                print("    %-22s -> %-18s %7.2f h" % (was, now, h))
+        if unmatched:
+            print("ATTRIBUTIONS MATCHING NO ACCOUNT: %s" % ", ".join(unmatched))
+        if missing:
+            print("ACCOUNTS WITH NO MARKET: %s" % ", ".join(missing))
+        print("")
+        print("%-22s %9s %6s  %s" % ("ACCOUNT", "HOURS", "MARKET", "SPELLINGS"))
         for key, a in acc.items():
-            print("%-26s %9.2f  %d" % (a["name"][:26], a["hours"], len(a["variants"])))
+            print("%-22s %9.2f %6s  %d" % (a["name"][:22], a["hours"],
+                                           a["market"] or "-", len(a["variants"])))
         return
 
     with open(MAP, encoding="utf-8") as fh:
