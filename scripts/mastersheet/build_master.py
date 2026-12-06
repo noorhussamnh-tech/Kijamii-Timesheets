@@ -161,8 +161,9 @@ for i, p in enumerate(people, 2):
     for col, mk in ((4, "EG"), (5, "UAE"), (6, "KSA")):
         put(ws, i, col, pl.get(mk) if mk in pl else None, BLUE, P)
     put(ws, i, 7, "=SUM(D{0}:F{0})".format(i), BOLD, P)
-    for col, mk in ((8,"EG"),(9,"UAE"),(10,"KSA"),(12,"Unattributed")):
-        put(ws, i, col, '=SUMIFS({0}!$J:$J,{0}!$C:$C,$C{1}_EMAIL,{0}!$I:$I,"{2}")'
+    # "" matches the blank market an unattributed row carries.
+    for col, mk in ((8,"EG"),(9,"UAE"),(10,"KSA"),(12,"")):
+        put(ws, i, col, '=SUMIFS({0}!$J$2:$J$1000,{0}!$C$2:$C$1000,$C{1}_EMAIL,{0}!$I$2:$I$1000,"{2}")'
             .format(MD, i, mk).replace("$C{0}_EMAIL".format(i), '"%s"' % em), fmt=H)
     put(ws, i, 11, "=SUM(H{0}:J{0})".format(i), BOLD, H)
     for col, src in ((13, "H"), (14, "I"), (15, "J")):
@@ -195,10 +196,10 @@ for r in rows:
 i = 2
 for (client, mon), v in sorted(acc.items(), key=lambda kv: (kv[0][0], kv[0][1])):
     put(ws, i, 1, client); put(ws, i, 2, mon)
-    put(ws, i, 3, '=SUMIFS({0}!$J:$J,{0}!$H:$H,$A{1},{0}!$A:$A,$B{1})'.format(MD, i), fmt=H)
+    put(ws, i, 3, '=SUMIFS({0}!$J$2:$J$1000,{0}!$H$2:$H$1000,$A{1},{0}!$A$2:$A$1000,$B{1})'.format(MD, i), fmt=H)
     put(ws, i, 4, len(v["p"]))
-    put(ws, i, 5, '=SUMIFS({0}!$K:$K,{0}!$H:$H,$A{1},{0}!$A:$A,$B{1})'.format(MD, i), fmt=H)
-    put(ws, i, 6, '=SUMIFS({0}!$L:$L,{0}!$H:$H,$A{1},{0}!$A:$A,$B{1})'.format(MD, i), fmt=H)
+    put(ws, i, 5, '=SUMIFS({0}!$K$2:$K$1000,{0}!$H$2:$H$1000,$A{1},{0}!$A$2:$A$1000,$B{1})'.format(MD, i), fmt=H)
+    put(ws, i, 6, '=SUMIFS({0}!$L$2:$L$1000,{0}!$H$2:$H$1000,$A{1},{0}!$A$2:$A$1000,$B{1})'.format(MD, i), fmt=H)
     put(ws, i, 7, '=IFERROR(F{0}/C{0},"")'.format(i), fmt=P)
     put(ws, i, 8, None, BLUE, H, FILLI)
     put(ws, i, 9, '=IF($H{0}="","",$C{0}-$H{0})'.format(i), fmt=H)

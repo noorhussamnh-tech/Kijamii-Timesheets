@@ -101,3 +101,22 @@ names collide otherwise, and a batch applies all-or-nothing.
 Writing the cells directly with `update_values` is the obvious alternative and
 is the wrong one here: the Entries tab alone is ~26,000 cells, which would have
 to be emitted as tool input.
+
+## Cross-tab formulas must be bounded
+
+Never write `'Master data'!$J:$J` in a formula. Excel accepts the whole-column
+form, but converting the .xlsx to a Google Sheet turns it into a reference
+Sheets then refuses — `SUMIFS` returns `#N/A` with "Argument must be a range".
+Written as `'Master data'!$J$2:$J$1000` it works in both.
+
+This is not cosmetic. It silently emptied **Dedication vs plan** and
+**By account** — the two tabs the General Manager would actually open — leaving
+`#N/A` in every hours column while the rest of the workbook looked perfect.
+The build does not catch it, because the file is correct until Drive converts
+it. After any upload, read one cell from each of those tabs and check it is a
+number.
+
+The Unattributed column has a related trap: a row with no market carries a
+**blank** market cell, not the word "Unattributed", so its criterion is `""`.
+With the word, every person reads 0.00 unattributed hours and their
+attributable total silently excludes a quarter of the agency's time.
