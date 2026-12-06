@@ -1,0 +1,387 @@
+{
+  "accounts": {
+    "arla": {
+      "name": "Arla",
+      "market": null,
+      "kind": "account",
+      "hours": 516.5,
+      "variants": [
+        "ARLA",
+        "Arla",
+        "Arla Food",
+        "Arla Foods",
+        "Arla Foos",
+        "Arla Pitch",
+        "Arla foods",
+        "Arla foos",
+        "arla"
+      ]
+    },
+    "suez canal bank": {
+      "name": "Suez Canal Bank",
+      "market": null,
+      "kind": "account",
+      "hours": 241.0,
+      "variants": [
+        "Bank suez",
+        "SCB",
+        "SCBank",
+        "Suez Canal Bank",
+        "bank suez",
+        "scb",
+        "scbank"
+      ]
+    },
+    "puck": {
+      "name": "Puck",
+      "market": null,
+      "kind": "account",
+      "hours": 204.25,
+      "variants": [
+        "PUCK",
+        "Puck",
+        "puck"
+      ]
+    },
+    "magrabi": {
+      "name": "Magrabi",
+      "market": null,
+      "kind": "account",
+      "hours": 143.0,
+      "variants": [
+        "MAGRABI",
+        "Magrabi",
+        "magrabi"
+      ]
+    },
+    "yeoodles": {
+      "name": "Yoodles",
+      "market": null,
+      "kind": "account",
+      "hours": 133.5,
+      "variants": [
+        "Yoodles",
+        "yeoodles",
+        "yoodles"
+      ]
+    },
+    "himalaya": {
+      "name": "Himalaya",
+      "market": null,
+      "kind": "account",
+      "hours": 117.5,
+      "variants": [
+        "Himalaya",
+        "Himalaya Wellness",
+        "Himalia",
+        "himalaya"
+      ]
+    },
+    "dr beckman": {
+      "name": "Dr Beckmann",
+      "market": null,
+      "kind": "account",
+      "hours": 30.5,
+      "variants": [
+        "Dr Beckman",
+        "Dr Beckmann",
+        "dr Beckmann"
+      ]
+    },
+    "adnoc": {
+      "name": "ADNOC",
+      "market": null,
+      "kind": "account",
+      "hours": 29.0,
+      "variants": [
+        "ADNOC"
+      ]
+    },
+    "doliprane": {
+      "name": "Doliprane",
+      "market": null,
+      "kind": "account",
+      "hours": 19.0,
+      "variants": [
+        "Doliprane"
+      ]
+    },
+    "changan": {
+      "name": "Changan",
+      "market": null,
+      "kind": "account",
+      "hours": 18.0,
+      "variants": [
+        "Changan",
+        "changan"
+      ]
+    },
+    "pledge": {
+      "name": "Pledge",
+      "market": null,
+      "kind": "account",
+      "hours": 13.5,
+      "variants": [
+        "Pledge"
+      ]
+    },
+    "clear": {
+      "name": "Clear",
+      "market": null,
+      "kind": "account",
+      "hours": 9.5,
+      "variants": [
+        "clear"
+      ]
+    },
+    "aud": {
+      "name": "AUD",
+      "market": null,
+      "kind": "account",
+      "hours": 7.5,
+      "variants": [
+        "AUD",
+        "aud"
+      ]
+    },
+    "americain tourister": {
+      "name": "American Tourister",
+      "market": null,
+      "kind": "account",
+      "hours": 7.0,
+      "variants": [
+        "Americain Tourister",
+        "American Tourister",
+        "American tourister"
+      ]
+    },
+    "armani": {
+      "name": "Armani",
+      "market": null,
+      "kind": "account",
+      "hours": 4.25,
+      "variants": [
+        "Armani"
+      ]
+    },
+    "myf": {
+      "name": "Myf",
+      "market": null,
+      "kind": "account",
+      "hours": 4.0,
+      "variants": [
+        "myf",
+        "myf kijami post"
+      ]
+    },
+    "lansinoh": {
+      "name": "Lansinoh",
+      "market": null,
+      "kind": "account",
+      "hours": 4.0,
+      "variants": [
+        "Lansinoh",
+        "Lansinouh"
+      ]
+    },
+    "kijamii": {
+      "name": "Kijamii",
+      "market": null,
+      "kind": "account",
+      "hours": 3.0,
+      "variants": [
+        "Kijamii"
+      ]
+    },
+    "event award garnier": {
+      "name": "Event Award Garnier",
+      "market": null,
+      "kind": "account",
+      "hours": 3.0,
+      "variants": [
+        "event award garnier"
+      ]
+    },
+    "aast": {
+      "name": "AAST",
+      "market": null,
+      "kind": "account",
+      "hours": 3.0,
+      "variants": [
+        "AAST"
+      ]
+    },
+    "al arabia": {
+      "name": "Al Arabia",
+      "market": null,
+      "kind": "account",
+      "hours": 3.0,
+      "variants": [
+        "Al Arabia",
+        "elarbia"
+      ]
+    },
+    "aub": {
+      "name": "AUB",
+      "market": null,
+      "kind": "account",
+      "hours": 2.5,
+      "variants": [
+        "AUB"
+      ]
+    },
+    "loreal": {
+      "name": "Loreal",
+      "market": null,
+      "kind": "account",
+      "hours": 2.0,
+      "variants": [
+        "Loreal"
+      ]
+    },
+    "midea": {
+      "name": "Midea",
+      "market": null,
+      "kind": "account",
+      "hours": 2.0,
+      "variants": [
+        "Midea"
+      ]
+    },
+    "bepanthen": {
+      "name": "Bepanthen",
+      "market": null,
+      "kind": "account",
+      "hours": 1.5,
+      "variants": [
+        "Bepanthen"
+      ]
+    },
+    "zenhr": {
+      "name": "ZenHr",
+      "market": null,
+      "kind": "account",
+      "hours": 1.0,
+      "variants": [
+        "ZenHr"
+      ]
+    },
+    "bayer": {
+      "name": "Bayer Pitch",
+      "market": null,
+      "kind": "account",
+      "hours": 1.0,
+      "variants": [
+        "Bayer pitch"
+      ]
+    },
+    "baskin robbins": {
+      "name": "Baskin Robbins",
+      "market": null,
+      "kind": "account",
+      "hours": 1.0,
+      "variants": [
+        "Baskin Robbins"
+      ]
+    },
+    "metlife": {
+      "name": "Metlife",
+      "market": null,
+      "kind": "account",
+      "hours": 1.0,
+      "variants": [
+        "Metlife"
+      ]
+    },
+    "noodles": {
+      "name": "Noodles",
+      "market": null,
+      "kind": "account",
+      "hours": 1.0,
+      "variants": [
+        "Noodles"
+      ]
+    },
+    "glade": {
+      "name": "Glade",
+      "market": null,
+      "kind": "account",
+      "hours": 1.0,
+      "variants": [
+        "Glade"
+      ]
+    },
+    "e and": {
+      "name": "E&",
+      "market": null,
+      "kind": "account",
+      "hours": 0.5,
+      "variants": [
+        "E&"
+      ]
+    },
+    "pwc": {
+      "name": "Pwc",
+      "market": null,
+      "kind": "account",
+      "hours": 0.5,
+      "variants": [
+        "pwc"
+      ]
+    }
+  },
+  "internal": {
+    "name": "Internal / non-client",
+    "hours": 31.5,
+    "variants": [
+      "AUC Visit",
+      "All hands",
+      "All hands meeting",
+      "Handover",
+      "Internal",
+      "Internal meeting",
+      "Internal studio",
+      "Interviews",
+      "Mahira and Myself meeting",
+      "Mahira/Marina",
+      "Meeting with Menna",
+      "Networking event in Uae",
+      "Omar/Marina",
+      "Sara Yehia Introduction",
+      "Sports",
+      "Studio weekly meeting",
+      "Team meetings",
+      "flight to UAE",
+      "induction meeting",
+      "induction session",
+      "internal meeting",
+      "internal studio"
+    ]
+  },
+  "shared_rows": [
+    {
+      "typed": "arla and puck",
+      "hours": 5.0
+    },
+    {
+      "typed": "AT & AAST",
+      "hours": 1.0
+    },
+    {
+      "typed": "Arla/Puck",
+      "hours": 1.0
+    }
+  ],
+  "review": [
+    {
+      "a": "noodles",
+      "b": "yeoodles",
+      "similarity": 0.8
+    },
+    {
+      "a": "noodles",
+      "b": "yoodles",
+      "similarity": 0.857
+    }
+  ]
+}
