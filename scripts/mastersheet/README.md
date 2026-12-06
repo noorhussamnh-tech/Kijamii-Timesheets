@@ -9,7 +9,8 @@ One Google Sheet, eight tabs, built from one data cut.
     # 3. the six original tabs, then the two account tabs
     python3 build_master.py
     python3 add_entries_tab.py
-    # 4. upload; Drive converts .xlsx to a Google Sheet
+    # 4. upload as a TEMP sheet; Drive converts .xlsx to a Google Sheet
+    # 5. copy each tab into the live sheet, server-side, then trash the temp
 
 Use `/usr/local/bin/python3.13` -- it is the only interpreter here with openpyxl.
 
@@ -71,3 +72,32 @@ true count sits between the two and the larger is the safer claim.
 They compute from the data. They were hardcoded once and had drifted within the
 day -- a tab telling the General Manager that 19% of hours lack a market while
 the real figure was 26% is worse than no tab.
+
+## The link must never change
+
+The live sheet is
+
+    1aZyYJCwkrnlp7WjAGhKpHjVbsvYY6rhrtEiR_f0XpVA
+
+and that id is the deliverable as much as the numbers are. It is what the
+General Manager has open. Do not upload a replacement and hand over a new
+link -- that happened three times in one afternoon and was rightly called out.
+
+The Drive connector cannot write into an existing sheet's content, only its
+metadata, which is what made this look impossible. The Google Sheets connector
+can. With it on, the flow is:
+
+1. upload the built .xlsx as a throwaway Google Sheet,
+2. `copy_sheet_to_another_spreadsheet` each tab into the live sheet -- this is
+   server-side, so no cell values pass through the model and 1,985 rows cost
+   nothing,
+3. one `update_spreadsheet` batch to delete the old tabs, strip "Copy of " from
+   the new ones, set their order, and reset the file title,
+4. trash the throwaway.
+
+Deleting the old tabs and renaming the copies must be in a SINGLE batch: the
+names collide otherwise, and a batch applies all-or-nothing.
+
+Writing the cells directly with `update_values` is the obvious alternative and
+is the wrong one here: the Entries tab alone is ~26,000 cells, which would have
+to be emitted as tool input.
