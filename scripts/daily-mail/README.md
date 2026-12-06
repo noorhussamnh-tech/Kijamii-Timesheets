@@ -54,3 +54,44 @@ with the headline figures, every section's numbers and the link repeated as
 live text above it, so it still reads with images blocked. For the version
 that goes to the GM, send the HTML body itself -- corporate clients block
 images by default, and an image-only mail would arrive blank.
+
+## v2 — the weekly report
+
+`email2.py` builds `weekly.html`; `slice.js` renders it at 3x and cuts one image
+per section; `full.js` renders the whole thing for review.
+
+### Clickable charts
+
+Each section is wrapped in an element with an `id`, so the renderer can slice it
+out and the mail can wrap that slice in a link to its own tab of the sheet
+(`...#gid=<sheetId>`). Clicking the accounts chart opens **Account x person**;
+clicking the market chart opens **Master data**. That is as interactive as email
+gets: there is no JavaScript and no hover, so the chart's job is to make the
+reader want the tab, and then take them to it in one click.
+
+The slicing also keeps the mail's own HTML small enough to send without
+retyping 34 KB of markup, which is how the body gets corrupted.
+
+### Colour
+
+Validated with `dataviz/scripts/validate_palette.js`, not judged by eye:
+
+- **Magnitude is one hue.** The first draft ramped the account bars light-to-dark
+  down the ranking. That is wrong twice over: it encodes size in both length and
+  lightness, and it repaints every bar when the order changes. Colour follows the
+  account, never its rank.
+- **Markets are a three-colour categorical set**, `#CC4221` torch, `#1D7FA3`
+  teal, `#B07C2A` ochre, passing the lightness band, chroma floor, CVD separation
+  and contrast. Earlier candidates `#8A7B2F` and `#6F7B3F` failed the chroma
+  floor and read grey.
+- **Unattributed is stone**, because the absence of a market is not a market.
+- **Variance** uses torch against teal either side of a hairline zero.
+
+### Brand
+
+Typography follows the Brand Guide's primary face, Futura Now, with a geometric
+fallback stack for mail clients that lack it. The guide's colour pages are
+images rather than text, so the exact swatch values could not be read out of the
+PDF; the palette here is the one already in use across this project's Kijamii
+work. **Confirm the hex values against page "2. Brand Assets / c. Colours"
+before this goes to anyone outside.**
