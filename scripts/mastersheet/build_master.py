@@ -62,6 +62,11 @@ ws = wb.create_sheet("Read me")
 ws.column_dimensions["A"].width = 3
 ws.column_dimensions["B"].width = 108
 put(ws, 2, 2, "Kijamii timesheet mastersheet", TITLE)
+_allh = sum(r["h"] for r in rows)
+_unatt = sum(r["h"] for r in rows if not r.get("market"))
+_typed = sum(r.get("typed_h", 0) for r in rows)
+_unmapped = sum(r.get("unmapped_h", 0) for r in rows)
+
 lines = [
  ("", ""),
  ("Figures as at", ASOF + " Cairo, read live from the timesheet database."),
@@ -70,9 +75,14 @@ lines = [
  ("Dedication vs plan",
   "Each person's planned market split from the OPS list, against where their hours actually went. "
   "This is the sheet to read first."),
+ ("Entries",
+  "One row per person, per account, per DAY -- the whole timesheet, 1,985 rows. Headers sit on "
+  "row 1 with nothing above them, so select the tab and Insert > Pivot table works straight "
+  "away. Date, week and month are each their own column, so group by any of them without a "
+  "formula. This is the tab to pivot."),
  ("Master data",
-  "One row per person, month, account and market. Every other tab is a pivot of this one. "
-  "Pivot it yourself for anything not already laid out."),
+  "The same hours rolled up to person, month, account and market. Quicker to read than Entries, "
+  "but Entries is the one to pivot."),
  ("By account",
   "Hours per account per month, with EMPTY SCOPE COLUMNS for the SAMs to fill in. "
   "The variance columns calculate themselves the moment scope is pasted in."),
@@ -83,19 +93,24 @@ lines = [
  ("Scope",
   "Not in the system at all. Every scope column is empty and highlighted. Until the SAMs provide "
   "scope per account per month, no over-servicing figure can be produced from this data."),
- ("Market on 19% of hours",
-  "995.75 h carry neither a market on the entry nor a team to infer one from, so they sit outside "
-  "every percentage on the Dedication tab. The split shown is of attributable hours only."),
- ("Client on 29% of hours",
-  "Booked to the placeholder 'Other (please fill in)' rather than a named account. It is the largest "
-  "single line on the By account tab, which is a data-entry problem rather than a client."),
+ ("Market on %.0f%% of hours" % (100 * _unatt / _allh if _allh else 0),
+  "%.2f h carry no market at all, so they sit outside every percentage on the Dedication tab, "
+  "which is of attributable hours only. Almost all of it is nine people who have no market on a "
+  "single row -- that is systematic, not forgetfulness, and no attribution fixes it."
+  % _unatt),
+ ("Accounts typed by hand",
+  "%.2f h were typed into the 'Other' box instead of picked from the list. Those names are now "
+  "folded into real accounts -- nine spellings of Arla are one account -- so they read normally "
+  "on every tab. The Entries tab keeps what was typed, beside the account it resolved to. "
+  "%.2f h still match no account." % (_typed, _unmapped)),
  ("", ""),
  ("HOW TO READ THE DEDICATION TAB", ""),
  ("Planned",
   "From the OPS employee list: the share of a person's time each market is supposed to get."),
  ("Actual",
-  "Share of that person's attributable hours that landed in each market. Market comes from the entry "
-  "where it is set, otherwise from the team on the entry; the Master data tab says which, per row."),
+  "Share of that person's attributable hours that landed in each market. The market is the one the "
+  "person logged. Where an account was typed into the Other box and no market was given, the market "
+  "attributed to that account fills the blank -- a market someone did give is never overwritten."),
  ("Variance",
   "Actual minus planned, in percentage points. Positive means that market took more of them than the "
   "plan allows. Anything past 15 points is marked Check."),

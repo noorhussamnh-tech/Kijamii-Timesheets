@@ -8,7 +8,7 @@ One Google Sheet, eight tabs, built from one data cut.
     python3 regen.py
     # 3. the six original tabs, then the two account tabs
     python3 build_master.py
-    python3 add_account_tabs.py
+    python3 add_entries_tab.py
     # 4. upload; Drive converts .xlsx to a Google Sheet
 
 Use `/usr/local/bin/python3.13` -- it is the only interpreter here with openpyxl.
@@ -21,18 +21,24 @@ back by hand invites a lost digit, and these figures go to the General Manager.
 Parsing the file instead means the numbers are never retyped. Every build asserts
 the folded total equals the live total before it writes anything.
 
-## The two account tabs
+## The Entries tab is built to be pivoted
 
-**Entries by account** is one flat table, every person against every account by
-month, with what was typed in the Other box kept beside the account it resolved
-to. Filter it; do not restructure it.
+It is one tidy table at date grain: headers on row 1, data from row 2, one value
+per cell, nothing merged, no title above the headers. That last part is not
+cosmetic -- a pivot table cannot read a sheet with a preamble, and it cannot
+read a cross-tab at all.
 
-**Account x person** is the matrix, built from SUMIFS over that table with the
-month in `B3`. One build answers every month, and adding a month needs no
-rebuild.
+The first version of this was a cross-tab: accounts down, people across, SUMIFS
+in every cell, headers rotated ninety degrees. It looked like an answer and was
+a dead end -- you cannot pivot a pivot, slice it another way, or add a dimension
+to it. It was replaced with flat rows, and the slicing left to whoever opens it.
 
-A tab per account was the other option. It would have meant 60 tabs today and a
-rebuild every time a pitch landed.
+Date, week starting and month are each their own column so grouping by any of
+them needs no formula. The working week starts on Sunday, so `Week starting`
+does too. What someone typed into the Other box is kept beside the account it
+resolved to, so a mapping can always be checked against the raw string.
+
+Do not add a title row to this tab.
 
 ## Accounts, not spellings
 
@@ -45,3 +51,9 @@ attribution in `markets.tsv` fills a blank.
 `Days logged` on Master data is the largest of the folded rows, not their sum:
 spellings of one account by one person in one month overlap on dates, so the
 true count sits between the two and the larger is the safer claim.
+
+## Figures in the Read me
+
+They compute from the data. They were hardcoded once and had drifted within the
+day -- a tab telling the General Manager that 19% of hours lack a market while
+the real figure was 26% is worse than no tab.

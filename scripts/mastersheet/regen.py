@@ -40,9 +40,17 @@ for r in live:
     if a is None:
         agg[k] = a = {"month": r["month"], "name": r["name"], "email": r["email"],
                       "client": acct, "market": mkt, "src": src,
-                      "h": 0.0, "draft": 0.0, "amend": 0.0, "clash": 0.0, "days": 0}
+                      "h": 0.0, "draft": 0.0, "amend": 0.0, "clash": 0.0, "days": 0,
+                      # Carried separately: a typed name that resolves to a
+                      # dropdown client folds into its rows and would otherwise
+                      # lose the fact that somebody typed it.
+                      "typed_h": 0.0, "unmapped_h": 0.0}
     a["h"] += float(r["h"]); a["draft"] += float(r["draft"])
     a["amend"] += float(r["amend"]); a["clash"] += float(r["clash"])
+    if src.startswith("Typed"):
+        a["typed_h"] += float(r["h"])
+    if src == "Typed, UNMAPPED":
+        a["unmapped_h"] += float(r["h"])
     # Spellings of one account by one person in one month overlap on dates, so
     # the true count sits between the largest and the sum. Take the largest.
     a["days"] = max(a["days"], int(r["days"]))
