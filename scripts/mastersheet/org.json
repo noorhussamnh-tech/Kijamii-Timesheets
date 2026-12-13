@@ -1,0 +1,900 @@
+{
+ "people": [
+  {
+   "name": "Abdulrahman Alhuesainey",
+   "seat": "Member",
+   "email": "abdulrahman.alhusainey@kijamii.com",
+   "entity": "UAE",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "Art",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Aly Essam",
+   "seat": "Member",
+   "email": "aly.essam@kijamii.com",
+   "entity": "",
+   "manager": "Emad El-din Mohamed Mutter Abdel Khalek Mutter",
+   "function": "",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Amir Ibrahim",
+   "seat": "Member",
+   "email": "amir.ibrahim@kijamii.com",
+   "entity": "UAE",
+   "manager": "Emad El-din Mohamed Mutter Abdel Khalek Mutter",
+   "function": "Copywriting",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Bassma El Karamany",
+   "seat": "Member",
+   "email": "bassma.elkaramany@kijamii.com",
+   "entity": "",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "Copywriting",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Emad Mutter",
+   "seat": "Lead",
+   "email": "emad.mutter@kijamii.com",
+   "entity": "",
+   "manager": "Zeyad Mohamed Mounir Mahmoud Salem",
+   "function": "",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Eman Lotfy",
+   "seat": "Member",
+   "email": "eman.lotfy@kijamii.com",
+   "entity": "Kijamii",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "Art",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Habiba Hany",
+   "seat": "Member",
+   "email": "habiba.hany@kijamii.com",
+   "entity": "Kijamii",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "Copywriting",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Hana Amgad",
+   "seat": "Member",
+   "email": "hana.amgad@kijamii.com",
+   "entity": "UAE",
+   "manager": "Marina Youssef Youhana Melika",
+   "function": "Account Management",
+   "sub_unit": "AMCC REG",
+   "in_report": true,
+   "pilot_team": "Marina"
+  },
+  {
+   "name": "Haya El Abrikgy",
+   "seat": "Member",
+   "email": "haya.elabrikgy@kijamii.com",
+   "entity": "Kijamii",
+   "manager": "Emad El-din Mohamed Mutter Abdel Khalek Mutter",
+   "function": "Copywriting",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Hosain Mohamed",
+   "seat": "Member",
+   "email": "hosain.mohamed@kijamii.com",
+   "entity": "",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Karim Moataz",
+   "seat": "Member",
+   "email": "karim.moataz@kijamii.com",
+   "entity": "",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Khaled Khafagy",
+   "seat": "Member",
+   "email": "khaled.khafagy@kijamii.com",
+   "entity": "UAE",
+   "manager": "Emad El-din Mohamed Mutter Abdel Khalek Mutter",
+   "function": "Art",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Mahira Faisal",
+   "seat": "Member",
+   "email": "mahira.faisal@kijamii.com",
+   "entity": "UAE",
+   "manager": "Marina Youssef Youhana Melika",
+   "function": "Account Management",
+   "sub_unit": "AMCC REG",
+   "in_report": true,
+   "pilot_team": "Marina"
+  },
+  {
+   "name": "Malak Bayoumy",
+   "seat": "Member",
+   "email": "malak.bayoumy@kijamii.com",
+   "entity": "",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Mariam Osman",
+   "seat": "Member",
+   "email": "mariam.osman@kijamii.com",
+   "entity": "UAE",
+   "manager": "Nadia Mohamed Hesham Aly Elsayed Hassan",
+   "function": "Account Management",
+   "sub_unit": "AMCC REG",
+   "in_report": true,
+   "pilot_team": "Nadia"
+  },
+  {
+   "name": "Marina Youssef",
+   "seat": "Lead",
+   "email": "marina.youssef@kijamii.com",
+   "entity": "UAE",
+   "manager": "MennaT-Allah Ahmed Essam El-Din Elsayed Elmahllawy",
+   "function": "Account Management",
+   "sub_unit": "AMCC REG",
+   "in_report": true,
+   "pilot_team": "Marina"
+  },
+  {
+   "name": "Marwan Badran",
+   "seat": "Member",
+   "email": "marwan.badran@kijamii.com",
+   "entity": "UAE",
+   "manager": "Khaled Mahmoud Mohamed Khafagy",
+   "function": "Art",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Moeman Rafat",
+   "seat": "Member",
+   "email": "moeman.rafat@kijamii.com",
+   "entity": "",
+   "manager": "Emad El-din Mohamed Mutter Abdel Khalek Mutter",
+   "function": "Art",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Nadia Hesham",
+   "seat": "Lead",
+   "email": "nadia.hesham@kijamii.com",
+   "entity": "UAE",
+   "manager": "Mennatallah Ahmed Essamaldin Alsayed Elmahalawy",
+   "function": "Account Management",
+   "sub_unit": "AMCC REG",
+   "in_report": true,
+   "pilot_team": "Nadia"
+  },
+  {
+   "name": "Omar Mabrouk",
+   "seat": "Member",
+   "email": "omar.mabrouk@kijamii.com",
+   "entity": "",
+   "manager": "Emad El-din Mohamed Mutter Abdel Khalek Mutter",
+   "function": "Art",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Ramy Kamel Omar",
+   "seat": "Lead",
+   "email": "ramy.kamel@kijamii.com",
+   "entity": "UAE",
+   "manager": "Zeyad Mohamed Mounir Mahmoud Salem",
+   "function": "Creative Lead",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Shady El Kashef",
+   "seat": "Member",
+   "email": "shady.elkashef@kijamii.com",
+   "entity": "Kijamii",
+   "manager": "Mariam Mohamed Osman Ahmed Naser",
+   "function": "Account Management",
+   "sub_unit": "AMCC KSA",
+   "in_report": true,
+   "pilot_team": "Nadia"
+  },
+  {
+   "name": "Toqa Issa",
+   "seat": "Member",
+   "email": "toqa.issa@kijamii.com",
+   "entity": "Kijamii",
+   "manager": "Emad El-din Mohamed Mutter Abdel Khalek Mutter",
+   "function": "Art",
+   "sub_unit": "REG 3",
+   "in_report": true,
+   "pilot_team": "Emad Mutter"
+  },
+  {
+   "name": "Yasmine El-Wakil",
+   "seat": "Member",
+   "email": "yasmine.elwakil@kijamii.com",
+   "entity": "",
+   "manager": "Ramy Kamel Mohamed Taher Omar",
+   "function": "",
+   "sub_unit": "REG 1",
+   "in_report": true,
+   "pilot_team": "Ramy Kamel"
+  },
+  {
+   "name": "Yehia Ragab",
+   "seat": "Member",
+   "email": "yehia.ragab@kijamii.com",
+   "entity": "UAE",
+   "manager": "Nadia Mohamed Hesham Aly Elsayed Hassan",
+   "function": "Account Management",
+   "sub_unit": "AMCC REG",
+   "in_report": true,
+   "pilot_team": "Nadia"
+  },
+  {
+   "name": "Noor Hussam",
+   "seat": null,
+   "email": "noor.hussam@kijamii.com",
+   "entity": "UAE",
+   "manager": "Bahy Aly Elsayed Aboelezz",
+   "function": "Director",
+   "sub_unit": "Consumer Insights",
+   "in_report": false,
+   "pilot_team": null
+  },
+  {
+   "name": "Shahira El-Mahdy",
+   "seat": null,
+   "email": "shahira.elmahdy@kijamii.com",
+   "entity": "KSA",
+   "manager": "Yara Ali Abdelrazik Ali Elganzoury",
+   "function": "Account Management",
+   "sub_unit": "AMCC KSA",
+   "in_report": false,
+   "pilot_team": null
+  }
+ ],
+ "planned": [
+  {
+   "pct": 100.0,
+   "team": "AMCC REG EG",
+   "email": "omar.mabrouk@kijamii.com"
+  },
+  {
+   "pct": 100.0,
+   "team": "AMCC REG EG",
+   "email": "moeman.rafat@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "bassma.elkaramany@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "bassma.elkaramany@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "abdulrahman.alhusainey@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "abdulrahman.alhusainey@kijamii.com"
+  },
+  {
+   "pct": 100.0,
+   "team": "AMCC REG EG",
+   "email": "amir.ibrahim@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "eman.lotfy@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "eman.lotfy@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "habiba.hany@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "habiba.hany@kijamii.com"
+  },
+  {
+   "pct": 100.0,
+   "team": "AMCC REG UAE",
+   "email": "hana.amgad@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "haya.elabrikgy@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "haya.elabrikgy@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "hosain.mohamed@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "hosain.mohamed@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "karim.moataz@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "karim.moataz@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "khaled.khafagy@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "khaled.khafagy@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "mahira.faisal@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "mahira.faisal@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "malak.bayoumy@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "malak.bayoumy@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "mariam.osman@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "mariam.osman@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "marina.youssef@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "marina.youssef@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "marwan.badran@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "marwan.badran@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "nadia.hesham@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "nadia.hesham@kijamii.com"
+  },
+  {
+   "pct": 46.0,
+   "team": "Consumer Insights EGY",
+   "email": "noor.hussam@kijamii.com"
+  },
+  {
+   "pct": 46.0,
+   "team": "Consumer Insights KSA",
+   "email": "noor.hussam@kijamii.com"
+  },
+  {
+   "pct": 8.0,
+   "team": "Consumer Insights UAE",
+   "email": "noor.hussam@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "ramy.kamel@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "ramy.kamel@kijamii.com"
+  },
+  {
+   "pct": 100.0,
+   "team": "AMCC KSA",
+   "email": "shady.elkashef@kijamii.com"
+  },
+  {
+   "pct": 100.0,
+   "team": "AMCC KSA",
+   "email": "shahira.elmahdy@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "toqa.issa@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "toqa.issa@kijamii.com"
+  },
+  {
+   "pct": 23.0,
+   "team": "AMCC REG EG",
+   "email": "yasmine.elwakil@kijamii.com"
+  },
+  {
+   "pct": 77.0,
+   "team": "AMCC REG UAE",
+   "email": "yasmine.elwakil@kijamii.com"
+  },
+  {
+   "pct": 100.0,
+   "team": "AMCC REG EG",
+   "email": "yehia.ragab@kijamii.com"
+  }
+ ],
+ "all_teams": [
+  "AMCC KSA",
+  "AMCC REG EG",
+  "AMCC REG KSA",
+  "AMCC REG UAE",
+  "Consumer Insights EGY",
+  "Consumer Insights KSA",
+  "Consumer Insights UAE",
+  "Content Production",
+  "Entertainment",
+  "G&A",
+  "MPB EGY",
+  "MPB KSA",
+  "MPB UAE",
+  "Production EGY",
+  "Production KSA",
+  "Production UAE",
+  "Sports CTA Ahli",
+  "Sports CTFC"
+ ],
+ "generated": "2026-12-13 11:36",
+ "entry_teams": [
+  {
+   "h": 301.75,
+   "team": "AMCC REG UAE",
+   "client": "Yasmina"
+  },
+  {
+   "h": 52.75,
+   "team": "AMCC REG UAE",
+   "client": "Other (please fill in)"
+  },
+  {
+   "h": 0.5,
+   "team": "AMCC KSA",
+   "client": "Keeta"
+  },
+  {
+   "h": 64.0,
+   "team": "AMCC KSA",
+   "client": "Hana"
+  },
+  {
+   "h": 177.75,
+   "team": "AMCC REG EG",
+   "client": "Castrol Oil"
+  },
+  {
+   "h": 47.75,
+   "team": "AMCC REG EG",
+   "client": "Yango Play"
+  },
+  {
+   "h": 7.5,
+   "team": "AMCC REG UAE",
+   "client": "Google"
+  },
+  {
+   "h": 112.5,
+   "team": "AMCC REG EG",
+   "client": "Other (please fill in)"
+  },
+  {
+   "h": 20.5,
+   "team": "AMCC REG EG",
+   "client": "Limitless Naturals"
+  },
+  {
+   "h": 29.0,
+   "team": "AMCC REG EG",
+   "client": "Baskin Robbins"
+  },
+  {
+   "h": 188.25,
+   "team": "AMCC REG UAE",
+   "client": "Baskin Robbins"
+  },
+  {
+   "h": 154.0,
+   "team": "AMCC REG UAE",
+   "client": "Amana Foods"
+  },
+  {
+   "h": 145.0,
+   "team": "AMCC REG UAE",
+   "client": "Yango Play"
+  },
+  {
+   "h": 294.5,
+   "team": "AMCC REG EG",
+   "client": "Yasmina"
+  },
+  {
+   "h": 3.5,
+   "team": "AMCC REG EG",
+   "client": "Changan"
+  },
+  {
+   "h": 13.0,
+   "team": "AMCC REG EG",
+   "client": "KFH"
+  },
+  {
+   "h": 4.0,
+   "team": "AMCC REG EG",
+   "client": "Amana Foods"
+  },
+  {
+   "h": 2.0,
+   "team": "AMCC REG EG",
+   "client": "Hana"
+  },
+  {
+   "h": 2.75,
+   "team": "AMCC REG UAE",
+   "client": "NewCastle"
+  },
+  {
+   "h": 1.5,
+   "team": "AMCC REG EG",
+   "client": "KIA"
+  },
+  {
+   "h": 31.5,
+   "team": "AMCC KSA",
+   "client": "Other (please fill in)"
+  },
+  {
+   "h": 320.5,
+   "team": "AMCC REG UAE",
+   "client": "ShoeMart"
+  },
+  {
+   "h": 8.0,
+   "team": "AMCC REG EG",
+   "client": "ShoeMart"
+  },
+  {
+   "h": 594.5,
+   "team": "AMCC REG EG",
+   "client": "MYF"
+  },
+  {
+   "h": 174.0,
+   "team": "AMCC REG EG",
+   "client": "Valmore"
+  },
+  {
+   "h": 255.0,
+   "team": "AMCC REG EG",
+   "client": "BTC"
+  },
+  {
+   "h": 82.5,
+   "team": "AMCC REG UAE",
+   "client": "Hana"
+  }
+ ],
+ "who": [
+  {
+   "h": 203.0,
+   "days": 26,
+   "last": "2026-11-15",
+   "name": "Aly Essam",
+   "email": "aly.essam@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 35.75,
+   "days": 4,
+   "last": "2026-11-24",
+   "name": "Bassma El Karamany",
+   "email": "bassma.elkaramany@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 226.25,
+   "days": 23,
+   "last": "2026-11-23",
+   "name": "Khaled Khafagy",
+   "email": "khaled.khafagy@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 158.5,
+   "days": 23,
+   "last": "2026-11-28",
+   "name": "Emad Mutter",
+   "email": "emad.mutter@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 63.0,
+   "days": 8,
+   "last": "2026-11-18",
+   "name": "Omar Mabrouk",
+   "email": "omar.mabrouk@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 242.5,
+   "days": 30,
+   "last": "2026-12-01",
+   "name": "Moeman Rafat",
+   "email": "moeman.rafat@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 331.0,
+   "days": 41,
+   "last": "2026-11-30",
+   "name": "Hosain Mohamed",
+   "email": "hosain.mohamed@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 288.5,
+   "days": 45,
+   "last": "2026-12-03",
+   "name": "Karim Moataz",
+   "email": "karim.moataz@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 115.25,
+   "days": 26,
+   "last": "2026-11-18",
+   "name": "Noor Hussam",
+   "email": "noor.hussam@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 218.75,
+   "days": 34,
+   "last": "2026-11-24",
+   "name": "Yasmine El-Wakil",
+   "email": "yasmine.elwakil@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 308.0,
+   "days": 42,
+   "last": "2026-12-03",
+   "name": "Habiba Hany",
+   "email": "habiba.hany@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 278.0,
+   "days": 43,
+   "last": "2026-12-03",
+   "name": "Eman Lotfy",
+   "email": "eman.lotfy@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 323.0,
+   "days": 44,
+   "last": "2026-11-29",
+   "name": "Malak Bayoumy",
+   "email": "malak.bayoumy@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 190.5,
+   "days": 26,
+   "last": "2026-11-18",
+   "name": "Haya El Abrikgy",
+   "email": "haya.elabrikgy@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 157.5,
+   "days": 23,
+   "last": "2026-11-29",
+   "name": "Hana Amgad",
+   "email": "hana.amgad@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 286.0,
+   "days": 39,
+   "last": "2026-11-30",
+   "name": "Mahira Faisal",
+   "email": "mahira.faisal@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 205.25,
+   "days": 26,
+   "last": "2026-12-02",
+   "name": "Mariam Osman",
+   "email": "mariam.osman@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 227.5,
+   "days": 41,
+   "last": "2026-11-26",
+   "name": "Marina Youssef",
+   "email": "marina.youssef@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 166.5,
+   "days": 28,
+   "last": "2026-11-11",
+   "name": "Ramy Kamel Omar",
+   "email": "ramy.kamel@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 337.5,
+   "days": 31,
+   "last": "2026-11-26",
+   "name": "Marwan Badran",
+   "email": "marwan.badran@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 83.5,
+   "days": 12,
+   "last": "2026-11-22",
+   "name": "Nadia Hesham",
+   "email": "nadia.hesham@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 28.0,
+   "days": 2,
+   "last": "2026-11-02",
+   "name": "Amir Ibrahim",
+   "email": "amir.ibrahim@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 344.5,
+   "days": 59,
+   "last": "2026-12-05",
+   "name": "Abdulrahman Alhuesainey",
+   "email": "abdulrahman.alhusainey@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 0.5,
+   "days": 1,
+   "last": "2026-08-31",
+   "name": "Shahira El-Mahdy",
+   "email": "shahira.elmahdy@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 117.5,
+   "days": 19,
+   "last": "2026-11-16",
+   "name": "Yehia Ragab",
+   "email": "yehia.ragab@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 238.5,
+   "days": 38,
+   "last": "2026-12-03",
+   "name": "Toqa Issa",
+   "email": "toqa.issa@kijamii.com",
+   "signed_in": true
+  },
+  {
+   "h": 95.5,
+   "days": 27,
+   "last": "2026-12-06",
+   "name": "Shady El Kashef",
+   "email": "shady.elkashef@kijamii.com",
+   "signed_in": true
+  }
+ ],
+ "rows": []
+}

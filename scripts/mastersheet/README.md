@@ -4,13 +4,33 @@ One Google Sheet, eight tabs, built from one data cut.
 
     # 1. run payload.sql through the Supabase MCP; the result spills to a file
     python3 extract_payload.py <spill file> > rows_live.json
-    # 2. fold the typed account names in, keep the org data
+    # 2. and entries.sql the same way -- a SECOND query, at entry grain
+    python3 extract_payload.py <spill file> > entries_live.json
+    # 3. fold the typed account names in, keep the org data
     python3 regen.py
-    # 3. the six original tabs, then the two account tabs
+    # 4. the six original tabs, then the two account tabs
     python3 build_master.py
     python3 add_entries_tab.py
-    # 4. upload as a TEMP sheet; Drive converts .xlsx to a Google Sheet
-    # 5. copy each tab into the live sheet, server-side, then trash the temp
+    # 5. upload as a TEMP sheet; Drive converts .xlsx to a Google Sheet
+    # 6. copy each tab into the live sheet, server-side, then trash the temp
+
+Step 2 is easy to miss and `add_entries_tab.py` is the only thing that reads
+its output, so the build gets five tabs in and then stops. There are two
+queries, not one.
+
+## What is committed and what is rebuilt
+
+Only `org.json` is committed: the durable org data from the OPS list --
+reporting lines, planned dedication, function, entity, sub-unit -- which does
+not move intraday. Everything else here is a data cut and is ignored by git.
+
+`regen.py` writes `data.json`, so a fresh container does not have one. It falls
+back to `org.json` when `data.json` is absent, which is the only reason the
+scheduled refresh can run at all: its first attempt died on a missing
+`data.json` before reaching the sheet.
+
+When somebody joins the pilot, or a reporting line changes, edit `org.json`.
+Editing `data.json` works until the next refresh overwrites it.
 
 Use `/usr/local/bin/python3.13` -- it is the only interpreter here with openpyxl.
 
@@ -102,6 +122,25 @@ Writing the cells directly with `update_values` is the obvious alternative and
 is the wrong one here: the Entries tab alone is ~26,000 cells, which would have
 to be emitted as tool input.
 
+## But replacing the tabs changes every tab id
+
+The file id survives this flow. The **tab** ids do not: deleting a tab and
+renaming a copy into its place mints a new `gid`, every refresh.
+
+That breaks every deep link into the sheet. The weekly report artifact carries
+nine `#gid=` links -- one per chart, plus Open Master sheet -- and all nine
+pointed at deleted tabs within a day of being written. The sheet looked
+perfect; the links opened nothing.
+
+So after any refresh, the artifact's dataset `link` fields and the `gid=` hrefs
+in its page HTML have to be remapped to the new ids. A refresh that skips this
+leaves a report whose figures are right and whose every click is dead.
+
+The real fix is not to replace the tabs at all: copy the built tabs in, then
+`copyPaste` their ranges into the **existing** tabs and delete the copies. The
+originals keep their ids and nothing downstream has to be remapped. That is
+not what this flow does yet.
+
 ## Cross-tab formulas must be bounded
 
 Never write `'Master data'!$J:$J` in a formula. Excel accepts the whole-column
@@ -115,6 +154,23 @@ This is not cosmetic. It silently emptied **Dedication vs plan** and
 The build does not catch it, because the file is correct until Drive converts
 it. After any upload, read one cell from each of those tabs and check it is a
 number.
+
+### The same `#N/A` has a second cause, and bounding does not fix it
+
+A copied tab brings its cached values with it. When a tab is copied into the
+live sheet while the tab it references is still the *old* one about to be
+deleted, its formulas cache `#N/A` — "Argument must be a range" — and keep
+showing it afterwards, even though the formula text is correct and bounded.
+
+The two look identical in the sheet, so tell them apart before fixing: write
+`=SUM('Master data'!$J$2:$J$1000)` into a spare cell. If it returns the total,
+the ranges are fine and the error is stale; if it errors too, the ranges are
+the problem.
+
+A stale cache clears when the formula is rewritten. A `findReplace` across
+formulas that makes a real change to every one of them -- `$1000` to `$999`,
+say, which still covers the data -- does it in one pass. Then read both tabs
+back again.
 
 The Unattributed column has a related trap: a row with no market carries a
 **blank** market cell, not the word "Unattributed", so its criterion is `""`.

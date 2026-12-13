@@ -6,7 +6,7 @@ entity -- comes from the OPS list and does not move intraday, so it is kept.
 Only the hours are replaced, from one live query, so every tab in the workbook
 shares a single data cut.
 """
-import json, sys, collections
+import json, os, sys, collections
 sys.path.insert(0, "/home/user/Kijamii-Timesheets/scripts/accounts")
 import canon
 
@@ -15,7 +15,10 @@ MAP = json.load(open(MAPF))
 OTHER = "Other (please fill in)"
 
 live = json.load(open("rows_live.json"))
-old = json.load(open("data.json"))
+# data.json is rebuilt here every run and is not committed, so a fresh container
+# does not have one -- which is how the scheduled refresh failed on its first
+# attempt. The durable org data is committed as org.json; fall back to it.
+old = json.load(open("data.json" if os.path.exists("data.json") else "org.json"))
 
 def resolve(client, other, market):
     """Canonical account and market for one row. Markets gap-fill only."""

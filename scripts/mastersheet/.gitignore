@@ -1,0 +1,11 @@
+# Rebuilt from the database on every refresh -- never commit a data cut.
+# The durable org data lives in org.json, which regen.py reads when data.json
+# is absent (a fresh container has no data.json).
+data.json
+data.json.bak
+rows_live.json
+entries_live.json
+subunit.json
+subunit_formula.txt
+extract.err
+*.xlsx
