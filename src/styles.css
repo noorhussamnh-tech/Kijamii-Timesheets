@@ -56,8 +56,6 @@
   --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
-  --color-info: var(--info);
-  --color-info-soft: var(--info-soft);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
@@ -125,7 +123,7 @@
    */
   --grad-from: oklch(0.635 0.248 344);
   --grad-via: oklch(0.552 0.238 299);
-  --grad-to: oklch(0.558 0.191 262);
+  --grad-to: oklch(0.472 0.212 292);
 
   /*
    * Kijamii lime. Two values, because one cannot do both jobs: the bright one
@@ -137,14 +135,19 @@
   --lime-ink: oklch(0.515 0.142 132);
   --lime-soft: oklch(0.962 0.068 126);
 
-  --destructive: oklch(0.567 0.213 18);
+  --destructive: oklch(0.570 0.220 10);
   --destructive-foreground: oklch(0.99 0.003 60);
-  --warning: oklch(0.675 0.148 68);
-  --warning-soft: oklch(0.968 0.04 80);
-  --success: oklch(0.545 0.145 148);
-  --success-soft: oklch(0.958 0.05 142);
-  --info: oklch(0.558 0.175 262);
-  --info-soft: oklch(0.958 0.03 265);
+  /*
+   * These are inks, not fills: they are the text colour on their own pale
+   * chip, so they have to clear 4.5:1 against it and are darker than a
+   * "green" or an "amber" first instinct would pick. The amber especially --
+   * a mid gold on cream measures 2.5 and looks fine until somebody actually
+   * has to read the word Draft. Measured on the chip, not on white.
+   */
+  --warning: oklch(0.540 0.140 86);
+  --warning-soft: oklch(0.968 0.042 92);
+  --success: oklch(0.500 0.150 142);
+  --success-soft: oklch(0.958 0.052 138);
 
   /*
    * Five steps for a heat grid, palest to deepest.
@@ -221,20 +224,18 @@
 
   --grad-from: oklch(0.705 0.218 345);
   --grad-via: oklch(0.688 0.202 300);
-  --grad-to: oklch(0.672 0.172 263);
+  --grad-to: oklch(0.620 0.200 292);
 
   --lime: oklch(0.928 0.187 126);
   --lime-ink: oklch(0.878 0.178 126);
   --lime-soft: oklch(0.312 0.082 130);
 
-  --destructive: oklch(0.672 0.188 22);
+  --destructive: oklch(0.675 0.196 12);
   --destructive-foreground: oklch(0.165 0.012 30);
-  --warning: oklch(0.792 0.145 78);
-  --warning-soft: oklch(0.302 0.055 78);
-  --success: oklch(0.738 0.148 150);
-  --success-soft: oklch(0.285 0.055 148);
-  --info: oklch(0.725 0.145 263);
-  --info-soft: oklch(0.288 0.055 263);
+  --warning: oklch(0.800 0.148 92);
+  --warning-soft: oklch(0.302 0.058 92);
+  --success: oklch(0.745 0.152 142);
+  --success-soft: oklch(0.285 0.058 138);
 
   /* The same five steps, built for the dark surface rather than flipped. */
   --heat-1: oklch(0.248 0.038 300);
@@ -392,7 +393,7 @@
     168deg,
     oklch(0.312 0.128 342) 0%,
     oklch(0.242 0.102 300) 42%,
-    oklch(0.182 0.062 268) 100%
+    oklch(0.178 0.072 290) 100%
   );
 }
 
@@ -410,7 +411,7 @@
     168deg,
     oklch(0.328 0.142 342) 0%,
     oklch(0.256 0.116 300) 44%,
-    oklch(0.198 0.076 268) 100%
+    oklch(0.192 0.084 290) 100%
   );
 }
 
