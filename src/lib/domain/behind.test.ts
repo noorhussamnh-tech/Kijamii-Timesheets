@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { behindState, MIN_DAYS } from "@/lib/domain/behind";
+import { behindState, MIN_DAYS, WEEK } from "@/lib/domain/behind";
 import type { MonthCoverage } from "@/lib/domain/coverage";
 
 /**
@@ -28,12 +28,32 @@ describe("behindState", () => {
   });
 
   it("holds off until there are enough elapsed days to mean anything", () => {
-    // Everything missing, but only a handful of days have happened.
-    const few = coverage([d(1), d(2), d(3)], []);
-    const state = behindState(few, on(4));
+    // Everything missing, but only two days have actually happened.
+    const few = coverage([d(1), d(2)], []);
+    const state = behindState(few, on(3));
     expect(state.share).toBe(1);
     expect(state.wellBehind).toBe(false);
     expect(state.elapsed).toBeLessThan(MIN_DAYS);
+  });
+
+  it("never fires on a single missed day, at any point in the month", () => {
+    // This is the property the floor exists to guarantee, so it is checked
+    // across the whole month rather than at one convenient length.
+    for (let elapsed = MIN_DAYS; elapsed <= 22; elapsed += 1) {
+      const missing = [d(1)];
+      const logged = Array.from({ length: elapsed - 1 }, (_, i) => d(i + 2));
+      const state = behindState(coverage(missing, logged), on(elapsed + 1));
+      expect(state.elapsed).toBe(elapsed);
+      expect(state.wellBehind).toBe(false);
+    }
+  });
+
+  it("bites as early as three elapsed days, with two of them blank", () => {
+    const c = coverage([d(1), d(2)], [d(3)]);
+    const state = behindState(c, on(4));
+    expect(state.elapsed).toBe(3);
+    expect(state.missing).toBe(2);
+    expect(state.wellBehind).toBe(true);
   });
 
   it("does not count today against you", () => {
@@ -67,5 +87,31 @@ describe("behindState", () => {
   it("stays quiet for somebody who is keeping up", () => {
     const c = coverage([d(9)], [d(1), d(2), d(3), d(4), d(5), d(6), d(7), d(8)]);
     expect(behindState(c, on(10)).wellBehind).toBe(false);
+  });
+
+  it("escalates to the week tier once more than a working week is blank", () => {
+    const missing = Array.from({ length: WEEK + 1 }, (_, i) => d(i + 1));
+    const logged = Array.from({ length: 6 }, (_, i) => d(i + 8));
+    const state = behindState(coverage(missing, logged), on(20));
+    expect(state.missing).toBe(WEEK + 1);
+    expect(state.tier).toBe("week");
+  });
+
+  it("stays on the month tier at exactly a working week", () => {
+    const missing = Array.from({ length: WEEK }, (_, i) => d(i + 1));
+    const logged = Array.from({ length: 6 }, (_, i) => d(i + 8));
+    const state = behindState(coverage(missing, logged), on(20));
+    expect(state.missing).toBe(WEEK);
+    expect(state.tier).toBe("month");
+  });
+
+  it("never reports both tiers, so two memes cannot stack", () => {
+    // Deliberately deep in both states at once.
+    const missing = Array.from({ length: 9 }, (_, i) => d(i + 1));
+    const logged = [d(11), d(12)];
+    const state = behindState(coverage(missing, logged), on(14));
+    expect(state.share).toBeGreaterThan(1 / 3);
+    expect(state.missing).toBeGreaterThan(WEEK);
+    expect(state.tier).toBe("week");
   });
 });

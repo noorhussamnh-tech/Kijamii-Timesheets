@@ -17,17 +17,43 @@
  *
  * There is also a floor. Without one, the second working day of the month with
  * nothing on it is "100% unfilled" and the whole agency gets the dog on the
- * 2nd. `MIN_DAYS` is a week and a bit of real evidence, which is the point at
- * which being behind is a pattern rather than a Tuesday.
+ * 2nd.
+ *
+ * `MIN_DAYS` is three, which is as early as this can bite without becoming
+ * silly -- and the arithmetic then guarantees the property that actually
+ * matters: at three elapsed days you need **two** blank ones to exceed a
+ * third, so a single missed day never triggers it, at any point in the month.
+ * One missed day is a Tuesday. Two out of three is a pattern.
  */
 import type { MonthCoverage } from "@/lib/domain/coverage";
 import { toDateKey } from "@/lib/domain/week";
 
 /** Elapsed working days needed before the share means anything. */
-export const MIN_DAYS = 6;
+export const MIN_DAYS = 3;
 
-/** Unfilled share above this is "well behind". A third, as asked for. */
+/** Unfilled share above this is "behind on the month". A third, as asked for. */
 export const THRESHOLD = 1 / 3;
+
+/**
+ * "More than a week unfilled" counted in working days, not calendar ones.
+ *
+ * The working week here runs Sunday to Thursday, so a week's worth of blanks
+ * is five -- and "more than a week" is therefore six or more. Counting
+ * calendar days instead would make a normal weekend look like two days of
+ * backlog, which is the kind of arithmetic that gets a nudge ignored.
+ */
+export const WEEK = 5;
+
+/**
+ * How far behind, as one value rather than two overlapping booleans.
+ *
+ * Somebody six days behind is almost always also past a third of the month,
+ * so these are tiers and not independent flags: without an order they would
+ * both be true at once and you would get two memes stacked on top of each
+ * other, which is funny precisely once. The worse state wins and the other
+ * says nothing.
+ */
+export type BehindTier = "week" | "month" | "none";
 
 export interface BehindState {
   /** Working days this month, excluding today, that have nothing on them. */
@@ -36,12 +62,14 @@ export interface BehindState {
   elapsed: number;
   /** 0 to 1. The share of those days with nothing logged. */
   share: number;
-  /** Far enough behind, over enough days, to be worth saying something about. */
+  /** Which, if any, of the two states applies. Never both. */
+  tier: BehindTier;
+  /** Convenience for "say something at all". */
   wellBehind: boolean;
 }
 
 export function behindState(coverage: MonthCoverage | null, today: Date = new Date()): BehindState {
-  const none: BehindState = { missing: 0, elapsed: 0, share: 0, wellBehind: false };
+  const none: BehindState = { missing: 0, elapsed: 0, share: 0, tier: "none", wellBehind: false };
   if (!coverage) return none;
 
   const todayKey = toDateKey(today);
@@ -53,5 +81,11 @@ export function behindState(coverage: MonthCoverage | null, today: Date = new Da
 
   if (elapsed <= 0) return none;
   const share = missing / elapsed;
-  return { missing, elapsed, share, wellBehind: elapsed >= MIN_DAYS && share > THRESHOLD };
+
+  // Order matters: a week of blanks outranks a third of the month, and a
+  // person in both states only ever sees the first.
+  const tier: BehindTier =
+    missing > WEEK ? "week" : elapsed >= MIN_DAYS && share > THRESHOLD ? "month" : "none";
+
+  return { missing, elapsed, share, tier, wellBehind: tier !== "none" };
 }
