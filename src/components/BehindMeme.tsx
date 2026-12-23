@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
+import { greetingOnScreen } from "@/components/FestiveGreeting";
 import { behindState } from "@/lib/domain/behind";
 import type { MonthCoverage } from "@/lib/domain/coverage";
 
 /**
  * A clip for how the month is going.
  *
- * Gaps anywhere get one of the two sad ones, alternating; a month with no gaps
- * gets the festive one. Exactly one ever appears.
+ * Gaps anywhere get one of the two sad ones; a month with no gaps gets one of
+ * the two celebrating ones. Each pair alternates, and exactly one clip ever
+ * appears.
  *
  * This page has a standing rule that it never scolds -- `daily-note.ts` sets
  * out why, and the reasoning is sound: somebody eleven days behind already
@@ -47,32 +49,37 @@ const SMALL_H = 64;
 const HOLD_MS = 1300;
 const FLIGHT_MS = 700;
 
-/** The two for a month with gaps in it, shown in turn. */
+/** For a month with gaps in it, shown in turn. */
 const SAD = ["/behind-week.mp4", "/behind-dog.mp4"] as const;
-/** The same clip the sign-in page uses; no reason to ship it twice. */
-const HAPPY = "/login-festive.mp4";
+/** For a month with none, shown in turn. */
+const HAPPY = ["/celebrate-zaghrouta.mp4", "/celebrate-yakhti.mp4"] as const;
 
 /*
- * Which of the two sad clips is next.
+ * Which of a pair is next.
  *
  * A counter in `localStorage` rather than a random draw, because random
  * repeats: tossing a coin on every visit gives the same clip twice in a row
  * half the time, and three times running often enough to look broken. A
- * counter actually alternates. Wrapped, because `localStorage` throws rather
- * than returning null in private browsing and with site data blocked -- and a
- * decoration must never be the thing that takes the page down.
+ * counter actually alternates.
+ *
+ * Each pair counts separately, so somebody who falls behind and catches up
+ * does not resume the celebration halfway through its own turn. Wrapped,
+ * because `localStorage` throws rather than returning null in private
+ * browsing and with site data blocked -- and a decoration must never be the
+ * thing that takes the page down.
  */
 const TURN_KEY = "kijamii.meme.turn";
 
-function nextSad(): string {
+function nextOf(pair: readonly string[], name: string): string {
+  const key = `${TURN_KEY}.${name}`;
   let turn = 0;
   try {
-    turn = Number(window.localStorage.getItem(TURN_KEY) ?? "0") || 0;
-    window.localStorage.setItem(TURN_KEY, String((turn + 1) % SAD.length));
+    turn = Number(window.localStorage.getItem(key) ?? "0") || 0;
+    window.localStorage.setItem(key, String((turn + 1) % pair.length));
   } catch {
     // No storage: fall back to the first one every time rather than failing.
   }
-  return SAD[turn % SAD.length] ?? SAD[0];
+  return pair[turn % pair.length] ?? pair[0]!;
 }
 
 export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
@@ -96,11 +103,24 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (tier === "none") return setSrc(null);
-    setSrc(tier === "complete" ? HAPPY : nextSad());
+    setSrc(tier === "complete" ? nextOf(HAPPY, "happy") : nextOf(SAD, "sad"));
   }, [tier]);
 
   useEffect(() => {
     if (!src || stillOnly || typeof document === "undefined") {
+      setLanded(true);
+      return;
+    }
+    /*
+     * The festive greeting owns the middle of the screen while it is up, and
+     * two videos in the same place at once read as a glitch rather than as
+     * two jokes. So in that window this skips the entrance and simply takes
+     * its slot; the greeting is twelve seconds long, and waiting it out would
+     * mean either a hole in the line for twelve seconds or a sudden takeover
+     * of the screen when somebody is already typing. The entrance comes back
+     * by itself on 3 January.
+     */
+    if (greetingOnScreen()) {
       setLanded(true);
       return;
     }

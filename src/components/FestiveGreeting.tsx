@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 /**
- * The festive greeting on the sign-in page, for the days around the new year.
+ * The festive greeting for the days around the new year, on the sign-in page
+ * and again on the timesheet itself.
+ *
+ * It is the season, not a verdict on anybody's month: everyone who opens the
+ * timesheet gets it, whatever `BehindMeme` has to say underneath. The two are
+ * deliberately unconnected.
  *
  * It is the one piece of this that is allowed to make noise on purpose, and
  * that is the whole difficulty: **a browser will not autoplay audio before the
@@ -19,9 +24,9 @@ import { X } from "lucide-react";
  * left wondering whether their machine is broken.
  *
  * It never blocks the page. The backdrop carries `pointer-events: none` and
- * only the card itself is interactive, so the Google button underneath stays
- * clickable the entire time -- somebody who just wants to sign in is never
- * made to sit through a greeting first. It closes on its own when the clip
+ * only the card itself is interactive, so the Google button -- or, on the
+ * timesheet, the grid -- stays usable the entire time. Somebody who just wants
+ * to get their hours in is never made to sit through a greeting first. It closes on its own when the clip
  * ends, on a click anywhere on it, and on Escape.
  *
  * Shown once per visit, not once per render, and nothing at all outside its
@@ -30,6 +35,18 @@ import { X } from "lucide-react";
  * The window opened on the 23rd rather than the 25th so it could be shown to
  * people the day it was built. It still closes on 2 January.
  */
+
+/**
+ * Marks the greeting's card in the DOM so other centre-screen things can tell
+ * it is up and stay out of its way. `BehindMeme` is the one that cares.
+ */
+export const GREETING_ID = "festive-greeting";
+
+/** Whether the greeting is on screen right now. */
+export function greetingOnScreen(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.getElementById(GREETING_ID) !== null;
+}
 
 /** 23 December to 2 January, inclusive, in the viewer's own local time. */
 export function isFestiveWindow(now: Date = new Date()): boolean {
@@ -102,7 +119,10 @@ export function FestiveGreeting() {
   return (
     // The backdrop exists to centre the card and nothing else. It must not eat
     // clicks: signing in has to stay possible while this is on screen.
-    <div className="pointer-events-none fixed inset-0 z-[80] grid place-items-center p-4">
+    <div
+      id={GREETING_ID}
+      className="pointer-events-none fixed inset-0 z-[80] grid place-items-center p-4"
+    >
       <div className="pointer-events-auto relative w-[240px] overflow-hidden rounded-2xl border border-white/15 shadow-[var(--shadow-raised)]">
         <video
           ref={video}

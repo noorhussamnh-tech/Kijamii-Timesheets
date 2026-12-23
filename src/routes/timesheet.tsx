@@ -9,6 +9,7 @@ import { Confetti } from "@/components/Confetti";
 import { DailyNote } from "@/components/DailyNote";
 import { DayNav } from "@/components/DayNav";
 import { DayStrip } from "@/components/DayStrip";
+import { FestiveGreeting } from "@/components/FestiveGreeting";
 import { NewYearSparkle, isNewYearSeason } from "@/components/NewYearSparkle";
 import { SaveIndicator } from "@/components/SaveIndicator";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -164,6 +165,12 @@ function TimesheetPage() {
           each buy another sweep. Out of season it is false and the component
           renders nothing. */}
       {sparkle && <NewYearSparkle fire />}
+      {/* The same greeting the sign-in page shows, and for the same days.
+          Everybody who opens the timesheet gets it, whatever their month
+          looks like -- it is a season, not a verdict, so it is deliberately
+          independent of the clip below. It never blocks the page: the grid
+          stays usable underneath and it closes itself when the clip ends. */}
+      <FestiveGreeting />
       {justSubmitted > 0 && <Confetti key={`sent-${justSubmitted}`} fire palette={CELEBRATION} />}
       {/* Keyed by the counter so the tenth entry of the day gets its own burst
           rather than reusing a layer that has already fallen. */}
