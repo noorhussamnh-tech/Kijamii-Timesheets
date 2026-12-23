@@ -75,18 +75,94 @@ const SWEEP_MS = 2400;
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 /*
+ * The chime.
+ *
+ * Synthesised rather than shipped. A sparkle is a handful of very short, very
+ * high bell tones with a fast decay, which is about twenty lines of Web Audio
+ * and no asset at all -- no file in the repo, no request on load, nothing to
+ * licence, and the timing can be tuned against the sweep instead of against
+ * whatever a stock clip happened to be cut to.
+ *
+ * Notes are drawn from a pentatonic set, so they cannot land on a dissonant
+ * interval no matter which order the random draw puts them in. They are
+ * staggered across the first second so the sound twinkles alongside the
+ * glitter rather than arriving as one hit at the start.
+ *
+ * Deliberately quiet. This plays in an open-plan office, on a page somebody
+ * may have opened in a meeting, and a cheerful noise at full volume on a
+ * timesheet is a way to make people dread opening it.
+ *
+ * Browsers block audio until the page has been interacted with, so on a cold
+ * load -- typing the URL, or a refresh -- this is silently refused by the
+ * browser and only the glitter plays. Arriving by clicking a link inside the
+ * app usually counts as the gesture and it sounds. That is the browser's call
+ * and not something the app can or should force, so a refusal is swallowed
+ * rather than retried.
+ */
+const NOTES = [1568, 1760, 2093, 2349, 2637, 3136, 3520, 4186] as const;
+
+function playChime(): (() => void) | undefined {
+  const Ctor =
+    window.AudioContext ??
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return undefined;
+
+  let ctx: AudioContext;
+  try {
+    ctx = new Ctor();
+  } catch {
+    return undefined;
+  }
+  // Suspended means the browser is waiting for a gesture. Ask once; if the ask
+  // is refused there is nothing further to do and nothing to report.
+  void ctx.resume?.().catch(() => undefined);
+
+  const start = ctx.currentTime + 0.04;
+  for (let i = 0; i < 11; i += 1) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = NOTES[Math.floor(Math.random() * NOTES.length)] ?? 2093;
+
+    const at = start + (i / 11) * 0.95 + rand(0, 0.05);
+    const peak = rand(0.012, 0.03);
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(peak, at + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + rand(0.35, 0.8));
+
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + 0.9);
+  }
+
+  // Closing frees the hardware; without it a tab that is opened repeatedly
+  // accumulates audio contexts until the browser refuses to make more.
+  const timer = window.setTimeout(() => void ctx.close().catch(() => undefined), 2400);
+  return () => {
+    window.clearTimeout(timer);
+    void ctx.close().catch(() => undefined);
+  };
+}
+
+/*
  * Specks, from the viewport's area.
  *
- * The first attempt at this used a fifth of the count and read as dust on the
+ * The first attempt at this used a tenth of the count and read as dust on the
  * lens rather than as glitter thrown across the screen. Each speck only lives
- * about a second inside a sweep lasting more than two, so only a fraction is
- * ever lit at once -- the number on screen at any instant is far smaller than
- * the number created, and the count has to be set for the instant, not the
- * total.
+ * a second or two inside a sweep of similar length, so only a fraction is ever
+ * lit at once -- the number on screen at any instant is far smaller than the
+ * number created, and the count has to be set for the instant, not the total.
+ *
+ * About 1,200 on a laptop. That is a lot of elements, and it is affordable for
+ * the same reason `Confetti` can throw 1,800: nothing here animates a property
+ * that triggers layout or paint, so the cost is a one-off to create them and
+ * then the compositor's problem rather than the main thread's. The ceiling
+ * exists anyway, because a 5K monitor would otherwise scale this past the
+ * point where creating the elements is itself a stutter.
  */
 function speckCount(width: number, height: number): number {
   const area = Math.max(width, 320) * Math.max(height, 480);
-  return Math.round(Math.min(760, Math.max(300, area / 1700)));
+  return Math.round(Math.min(1500, Math.max(600, area / 850)));
 }
 
 export function NewYearSparkle({ fire }: { fire: boolean }) {
@@ -95,6 +171,10 @@ export function NewYearSparkle({ fire }: { fire: boolean }) {
   useEffect(() => {
     if (!fire || typeof document === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Reduced motion covers this too. Somebody who has asked for less
+    // stimulus has not asked to be surprised by a noise instead.
+    const stopSound = playChime();
 
     const layer = document.createElement("div");
     layer.setAttribute("aria-hidden", "true");
@@ -110,9 +190,11 @@ export function NewYearSparkle({ fire }: { fire: boolean }) {
     for (let i = 0; i < total; i += 1) {
       const speck = document.createElement("span");
 
-      // Biased left: squaring a 0..1 draw crowds it toward zero, which is what
-      // gives the trail a dense head and a thinning tail.
-      const t = Math.random() ** 2;
+      // Biased left, which is what gives the trail a dense head and a
+      // thinning tail. Squaring the draw crowded it so hard toward zero that
+      // the head was beautiful and the second half of the crossing was empty;
+      // 1.5 keeps the head and carries the tail across the rest of the screen.
+      const t = Math.random() ** 1.5;
       const x = -4 + t * 108;
       // The band drifts downward as it crosses, with each speck scattered
       // around that line rather than sitting on it.
@@ -150,7 +232,10 @@ export function NewYearSparkle({ fire }: { fire: boolean }) {
       // Position decides when: this is what makes it a sweep rather than a
       // shimmer. The jitter stops the leading edge being a ruled line.
       const delay = (x / 108) * SWEEP_MS + rand(0, 340);
-      const duration = rand(900, 1900);
+      // Longer than the first pass. Density on screen is a product of how
+      // many exist and how long each stays lit, and stretching the life
+      // overlaps the waves rather than simply adding more specks to count.
+      const duration = rand(1200, 2300);
       lastEnd = Math.max(lastEnd, delay + duration);
 
       const drift = rand(14, 70);
@@ -193,6 +278,7 @@ export function NewYearSparkle({ fire }: { fire: boolean }) {
 
     return () => {
       window.clearTimeout(timer);
+      stopSound?.();
       remove();
     };
   }, [fire]);
