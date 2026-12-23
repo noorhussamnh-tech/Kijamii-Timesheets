@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 
-import { behindState, type BehindTier } from "@/lib/domain/behind";
+import { behindState } from "@/lib/domain/behind";
 import type { MonthCoverage } from "@/lib/domain/coverage";
 
 /**
- * A picture for a month that has got away from somebody.
+ * A clip for how the month is going.
+ *
+ * Gaps anywhere get one of the two sad ones, alternating; a month with no gaps
+ * gets the festive one. Exactly one ever appears.
  *
  * This page has a standing rule that it never scolds -- `daily-note.ts` sets
  * out why, and the reasoning is sound: somebody eleven days behind already
@@ -12,8 +15,8 @@ import type { MonthCoverage } from "@/lib/domain/coverage";
  * that turns up when you are behind is in obvious tension with that rule, so
  * it is worth being precise about why these are not a telling-off.
  *
- * The person in the clip is the one having a bad time, not the reader. It is
- * a joke made downward at the situation, in the register people already use
+ * The person in the clip is the one having a bad time, not the reader. It is a
+ * joke made downward at the situation, in the register people already use
  * about their own timesheets, rather than a verdict delivered upward at a
  * person. The line beside it follows the same rule as every other line here:
  * it names the next action and says nothing about the backlog.
@@ -22,22 +25,18 @@ import type { MonthCoverage } from "@/lib/domain/coverage";
  * team page, never the admin overview. Nobody's manager ever sees somebody
  * else's. That is the difference between a joke and a performance review.
  *
- * Exactly one is ever shown. The tiers are ordered in `behind.ts` precisely so
- * that somebody who is both a week behind and past a third of the month gets
- * the worse one alone, rather than a stack.
- *
- * Reduced motion gets the words, the still banner, and no flight at all.
+ * Reduced motion gets the words and no clip at all.
  */
 
 /*
  * Both the entrance and the resting slot are 3:2.
  *
  * That is not a coincidence and it is the only reason the flight looks like
- * one object moving. The clips themselves are different shapes -- the dog is
- * square, Abla Kamel is nearly 2:1 -- so both are cropped to the same ratio by
- * `object-cover` at both ends. Scaling 360x240 down to 96x64 is then a single
- * uniform transform with no reframing: the picture does not crop or stretch on
- * the way, it simply gets smaller and lands.
+ * one object moving. The clips are different shapes -- the dog is square, Abla
+ * Kamel nearly 2:1, Fifi Abdou square again -- so all three are cropped to the
+ * same ratio by `object-cover` at both ends. Scaling 360x240 down to 96x64 is
+ * then a single uniform transform with no reframing: the picture does not crop
+ * or stretch on the way, it simply gets smaller and lands.
  */
 const BIG_W = 360;
 const BIG_H = 240;
@@ -48,21 +47,33 @@ const SMALL_H = 64;
 const HOLD_MS = 1300;
 const FLIGHT_MS = 700;
 
+/** The two for a month with gaps in it, shown in turn. */
+const SAD = ["/behind-week.mp4", "/behind-dog.mp4"] as const;
+/** The same clip the sign-in page uses; no reason to ship it twice. */
+const HAPPY = "/login-festive.mp4";
+
 /*
- * `week-clear.mp4` is optional and may not be in `public/` at all.
+ * Which of the two sad clips is next.
  *
- * The celebration clip was not supplied with the other two, and shipping a
- * guessed one would have been worse than shipping none -- a meme that misses
- * is more conspicuous than no meme. So the banner does not depend on it: if
- * the file is absent the video element errors, hides itself, and the line
- * stands on its own. Drop any mp4 at that path and it appears, with no code
- * change and no deploy beyond the file.
+ * A counter in `localStorage` rather than a random draw, because random
+ * repeats: tossing a coin on every visit gives the same clip twice in a row
+ * half the time, and three times running often enough to look broken. A
+ * counter actually alternates. Wrapped, because `localStorage` throws rather
+ * than returning null in private browsing and with site data blocked -- and a
+ * decoration must never be the thing that takes the page down.
  */
-const CLIP: Record<Exclude<BehindTier, "none">, string> = {
-  week: "/behind-week.mp4",
-  month: "/behind-dog.mp4",
-  clear: "/week-clear.mp4",
-};
+const TURN_KEY = "kijamii.meme.turn";
+
+function nextSad(): string {
+  let turn = 0;
+  try {
+    turn = Number(window.localStorage.getItem(TURN_KEY) ?? "0") || 0;
+    window.localStorage.setItem(TURN_KEY, String((turn + 1) % SAD.length));
+  } catch {
+    // No storage: fall back to the first one every time rather than failing.
+  }
+  return SAD[turn % SAD.length] ?? SAD[0];
+}
 
 export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
   // Motion preference is a browser fact, so it is read after mount rather than
@@ -78,11 +89,15 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
   // The inline clip is invisible until the flight lands on it, so the two are
   // never both on screen -- which would read as a duplicate rather than a move.
   const [landed, setLanded] = useState(false);
-  // Set when the clip 404s, which is the supported state for the celebration
-  // until its file exists.
   const [noClip, setNoClip] = useState(false);
 
-  const src = tier === "none" ? null : CLIP[tier];
+  // Chosen once per visit. Picking during render would advance the counter on
+  // every re-render and could swap the clip mid-flight.
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    if (tier === "none") return setSrc(null);
+    setSrc(tier === "complete" ? HAPPY : nextSad());
+  }, [tier]);
 
   useEffect(() => {
     if (!src || stillOnly || typeof document === "undefined") {
@@ -183,27 +198,23 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
     };
   }, [src, stillOnly]);
 
-  if (tier === "none" || !src) return null;
+  if (tier === "none") return null;
 
-  const clear = tier === "clear";
-  const headline = clear
-    ? "Every day this week is in."
-    : tier === "week"
-      ? `Over a week of this month is still blank — ${missing} days.`
-      : `${missing} day${missing === 1 ? "" : "s"} this month are still blank.`;
-  const next = clear
+  const complete = tier === "complete";
+  const headline = complete
+    ? "Every day this month is in."
+    : `${missing} day${missing === 1 ? "" : "s"} this month ${missing === 1 ? "is" : "are"} still blank.`;
+  const next = complete
     ? "Nothing owed. Today is the only one left to keep it that way."
-    : tier === "week"
-      ? "Start with the most recent one. The strip below goes straight there."
-      : "Pick one off the strip below. They fill in faster than they look.";
+    : "Pick one off the strip below. They fill in faster than they look.";
 
   return (
     <section
       className={`flex items-center gap-4 rounded-xl border px-4 py-3 shadow-card ${
-        clear ? "border-success/30 bg-success-soft" : "border-brand/30 bg-brand-soft"
+        complete ? "border-success/30 bg-success-soft" : "border-brand/30 bg-brand-soft"
       }`}
     >
-      {!stillOnly && !noClip && (
+      {!stillOnly && !noClip && src && (
         <video
           ref={slot}
           key={src}
@@ -223,7 +234,7 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
       <div className="min-w-0">
         <p
           className={`text-[15px] leading-snug font-bold tracking-tight ${
-            clear ? "text-success" : "text-brand"
+            complete ? "text-success" : "text-brand"
           }`}
         >
           {headline}
