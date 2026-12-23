@@ -10,7 +10,8 @@ import { isFestiveWindow } from "@/components/FestiveGreeting";
 const on = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12, 0, 0);
 
 describe("isFestiveWindow", () => {
-  it("covers 25 December to 2 January", () => {
+  it("covers 23 December to 2 January", () => {
+    expect(isFestiveWindow(on(2026, 12, 23))).toBe(true);
     expect(isFestiveWindow(on(2026, 12, 25))).toBe(true);
     expect(isFestiveWindow(on(2026, 12, 31))).toBe(true);
     expect(isFestiveWindow(on(2027, 1, 1))).toBe(true);
@@ -18,7 +19,7 @@ describe("isFestiveWindow", () => {
   });
 
   it("is closed on the days either side", () => {
-    expect(isFestiveWindow(on(2026, 12, 24))).toBe(false);
+    expect(isFestiveWindow(on(2026, 12, 22))).toBe(false);
     expect(isFestiveWindow(on(2027, 1, 3))).toBe(false);
   });
 

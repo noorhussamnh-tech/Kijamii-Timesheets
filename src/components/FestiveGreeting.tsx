@@ -26,13 +26,16 @@ import { X } from "lucide-react";
  *
  * Shown once per visit, not once per render, and nothing at all outside its
  * window or when the viewer has asked for reduced motion.
+ *
+ * The window opened on the 23rd rather than the 25th so it could be shown to
+ * people the day it was built. It still closes on 2 January.
  */
 
-/** 25 December to 2 January, inclusive, in the viewer's own local time. */
+/** 23 December to 2 January, inclusive, in the viewer's own local time. */
 export function isFestiveWindow(now: Date = new Date()): boolean {
   const month = now.getMonth(); // 0-indexed: 11 is December, 0 is January
   const day = now.getDate();
-  if (month === 11 && day >= 25) return true;
+  if (month === 11 && day >= 23) return true;
   if (month === 0 && day <= 2) return true;
   return false;
 }
