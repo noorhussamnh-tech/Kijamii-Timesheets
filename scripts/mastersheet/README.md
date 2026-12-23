@@ -18,6 +18,20 @@ Step 2 is easy to miss and `add_entries_tab.py` is the only thing that reads
 its output, so the build gets five tabs in and then stops. There are two
 queries, not one.
 
+## Noor is not in the report
+
+Both queries exclude `noor.hussam@kijamii.com`. Her standing instruction, and
+it covers every month -- the ones already logged, this one, and whatever she
+logs later -- so it lives in the build rather than as a tidy-up of the sheet,
+which the next refresh would silently undo.
+
+It filters the REPORT only. Nothing is deleted: her entries stay in
+`ts_entries`, she keeps filling her own timesheet, and the app still shows them
+to her. The mastersheet and everything downstream of it leave her out.
+
+The filter takes effect on the next refresh. Until one runs, the live sheet
+still carries whatever it was last built with.
+
 ## What is committed and what is rebuilt
 
 Only `org.json` is committed: the durable org data from the OPS list --

@@ -23,4 +23,14 @@ select json_agg(json_build_object(
   from ts_entries x
   join ts_employees e on e.id = x.employee_id
   left join ts_clients cl on cl.id = x.client_id
- where x.hours is not null;
+ where x.hours is not null
+   -- Noor's own hours never appear in the report. Her standing instruction,
+   -- and it covers every month: the ones already logged, this one, and
+   -- whatever she logs later -- so it is a filter in the build rather than a
+   -- one-off tidy of the sheet, which the next refresh would undo.
+   --
+   -- It filters the REPORT. Nothing is deleted: her entries stay in
+   -- ts_entries, she keeps filling her own timesheet, and the app still shows
+   -- them to her. Only the mastersheet and everything downstream of it leave
+   -- her out.
+   and lower(e.email) <> 'noor.hussam@kijamii.com';
