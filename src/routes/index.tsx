@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Loader2 } from "lucide-react";
 
+import { FestiveGreeting } from "@/components/FestiveGreeting";
 import { KijamiiMark } from "@/components/KijamiiMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,10 @@ function SignIn() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_440px]">
+      {/* 25 Dec to 2 Jan, and independent of anything the timesheet shows
+          after sign-in. It never blocks this page: the Google button stays
+          clickable underneath it throughout. */}
+      <FestiveGreeting />
       <div className="rail-gradient hidden flex-col justify-between px-10 py-10 lg:flex">
         <KijamiiMark />
         <div className="max-w-sm">
