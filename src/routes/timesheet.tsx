@@ -8,6 +8,7 @@ import { Confetti } from "@/components/Confetti";
 import { DailyNote } from "@/components/DailyNote";
 import { DayNav } from "@/components/DayNav";
 import { DayStrip } from "@/components/DayStrip";
+import { NewYearSparkle, isNewYearSeason } from "@/components/NewYearSparkle";
 import { SaveIndicator } from "@/components/SaveIndicator";
 import { StatusBadge } from "@/components/StatusBadge";
 import { SubmitDialog } from "@/components/SubmitDialog";
@@ -57,6 +58,10 @@ function TimesheetPage() {
   const { status: authStatus } = useAuth();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // Evaluated once, when the page is opened. Reading the date on every render
+  // would also work and would be a lie: it would mean the sweep could appear
+  // halfway through somebody's Tuesday because a clock ticked past midnight.
+  const [sparkle] = useState(() => isNewYearSeason());
   // Submitting is the moment somebody actually finishes something here, so it
   // is the moment worth marking. Unlike the milestones on My Time this is not
   // rationed: sending your week is an achievement every week.
@@ -153,6 +158,11 @@ function TimesheetPage() {
 
   return (
     <>
+      {/* Once per arrival on the page, not once per render -- the initialiser
+          runs on mount and never again, so autosaves and keystrokes do not
+          each buy another sweep. Out of season it is false and the component
+          renders nothing. */}
+      {sparkle && <NewYearSparkle fire />}
       {justSubmitted > 0 && <Confetti key={`sent-${justSubmitted}`} fire palette={CELEBRATION} />}
       {/* Keyed by the counter so the tenth entry of the day gets its own burst
           rather than reusing a layer that has already fallen. */}
