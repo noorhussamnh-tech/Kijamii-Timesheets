@@ -5,6 +5,8 @@ import { CalendarClock, History, LogOut, Menu, ShieldCheck, Sparkles, Users } fr
 import { AuthGate } from "@/components/AuthGate";
 import { Avatar } from "@/components/Avatar";
 import { KijamiiMark } from "@/components/KijamiiMark";
+import { isNewYearSeason } from "@/components/NewYearSparkle";
+import { SparkleSoundToggle } from "@/components/SparkleSoundToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -98,6 +100,9 @@ function ShellChrome({
       : null;
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Read once on mount, like the sweep itself, so the control cannot appear
+  // or vanish mid-session because a clock ticked past midnight.
+  const [sparkleSeason] = useState(() => isNewYearSeason());
 
   const handleSignOut = async () => {
     await signOut();
@@ -194,6 +199,9 @@ function ShellChrome({
                 </span>
               )}
               {actions}
+              {/* Only while the sweep is running. A speaker icon that controls
+                  nothing is worse than no speaker icon. */}
+              {sparkleSeason && <SparkleSoundToggle />}
               <ThemeToggle />
               <div className="hidden items-center gap-2 border-l pl-3 sm:flex">
                 <Avatar name={employee?.fullName ?? ""} src={photo} className="size-8" />

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 
+import { isSparkleMuted } from "@/lib/sparkle-sound";
+
 /**
  * A sweep of glitter across the page, left to right, for the new year.
  *
@@ -102,6 +104,8 @@ const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const NOTES = [1568, 1760, 2093, 2349, 2637, 3136, 3520, 4186] as const;
 
 function playChime(): (() => void) | undefined {
+  if (isSparkleMuted()) return undefined;
+
   const Ctor =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
