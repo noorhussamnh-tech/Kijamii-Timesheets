@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { CalendarClock, History, LogOut, Menu, ShieldCheck, Sparkles, Users } from "lucide-react";
 
@@ -7,6 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { KijamiiMark } from "@/components/KijamiiMark";
 import { isNewYearSeason } from "@/components/NewYearSparkle";
 import { SparkleSoundToggle } from "@/components/SparkleSoundToggle";
+import { primeSparkleAudio } from "@/lib/sparkle-sound";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -103,6 +104,17 @@ function ShellChrome({
   // Read once on mount, like the sweep itself, so the control cannot appear
   // or vanish mid-session because a clock ticked past midnight.
   const [sparkleSeason] = useState(() => isNewYearSeason());
+
+  /*
+   * Unlock audio on the first click or keypress anywhere in the app, which is
+   * almost always long before anything wants to make a sound. Done here rather
+   * than in the sweep because by the time the sweep exists it is too late: the
+   * gesture that would have authorised it has usually already happened on
+   * another page.
+   */
+  useEffect(() => {
+    if (sparkleSeason) primeSparkleAudio();
+  }, [sparkleSeason]);
 
   const handleSignOut = async () => {
     await signOut();

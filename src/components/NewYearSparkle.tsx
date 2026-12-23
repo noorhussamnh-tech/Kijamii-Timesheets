@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-import { isSparkleMuted } from "@/lib/sparkle-sound";
+import { playSparkleChime } from "@/lib/sparkle-sound";
 
 /**
  * A sweep of glitter across the page, left to right, for the new year.
@@ -77,78 +77,6 @@ const SWEEP_MS = 2400;
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 /*
- * The chime.
- *
- * Synthesised rather than shipped. A sparkle is a handful of very short, very
- * high bell tones with a fast decay, which is about twenty lines of Web Audio
- * and no asset at all -- no file in the repo, no request on load, nothing to
- * licence, and the timing can be tuned against the sweep instead of against
- * whatever a stock clip happened to be cut to.
- *
- * Notes are drawn from a pentatonic set, so they cannot land on a dissonant
- * interval no matter which order the random draw puts them in. They are
- * staggered across the first second so the sound twinkles alongside the
- * glitter rather than arriving as one hit at the start.
- *
- * Deliberately quiet. This plays in an open-plan office, on a page somebody
- * may have opened in a meeting, and a cheerful noise at full volume on a
- * timesheet is a way to make people dread opening it.
- *
- * Browsers block audio until the page has been interacted with, so on a cold
- * load -- typing the URL, or a refresh -- this is silently refused by the
- * browser and only the glitter plays. Arriving by clicking a link inside the
- * app usually counts as the gesture and it sounds. That is the browser's call
- * and not something the app can or should force, so a refusal is swallowed
- * rather than retried.
- */
-const NOTES = [1568, 1760, 2093, 2349, 2637, 3136, 3520, 4186] as const;
-
-function playChime(): (() => void) | undefined {
-  if (isSparkleMuted()) return undefined;
-
-  const Ctor =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return undefined;
-
-  let ctx: AudioContext;
-  try {
-    ctx = new Ctor();
-  } catch {
-    return undefined;
-  }
-  // Suspended means the browser is waiting for a gesture. Ask once; if the ask
-  // is refused there is nothing further to do and nothing to report.
-  void ctx.resume?.().catch(() => undefined);
-
-  const start = ctx.currentTime + 0.04;
-  for (let i = 0; i < 11; i += 1) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.value = NOTES[Math.floor(Math.random() * NOTES.length)] ?? 2093;
-
-    const at = start + (i / 11) * 0.95 + rand(0, 0.05);
-    const peak = rand(0.012, 0.03);
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(peak, at + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + rand(0.35, 0.8));
-
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(at);
-    osc.stop(at + 0.9);
-  }
-
-  // Closing frees the hardware; without it a tab that is opened repeatedly
-  // accumulates audio contexts until the browser refuses to make more.
-  const timer = window.setTimeout(() => void ctx.close().catch(() => undefined), 2400);
-  return () => {
-    window.clearTimeout(timer);
-    void ctx.close().catch(() => undefined);
-  };
-}
-
-/*
  * Specks, from the viewport's area.
  *
  * The first attempt at this used a tenth of the count and read as dust on the
@@ -178,7 +106,7 @@ export function NewYearSparkle({ fire }: { fire: boolean }) {
 
     // Reduced motion covers this too. Somebody who has asked for less
     // stimulus has not asked to be surprised by a noise instead.
-    const stopSound = playChime();
+    const stopSound = playSparkleChime();
 
     const layer = document.createElement("div");
     layer.setAttribute("aria-hidden", "true");
@@ -282,7 +210,7 @@ export function NewYearSparkle({ fire }: { fire: boolean }) {
 
     return () => {
       window.clearTimeout(timer);
-      stopSound?.();
+      stopSound();
       remove();
     };
   }, [fire]);
