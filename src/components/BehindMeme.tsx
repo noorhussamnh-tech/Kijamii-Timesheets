@@ -48,9 +48,20 @@ const SMALL_H = 64;
 const HOLD_MS = 1300;
 const FLIGHT_MS = 700;
 
+/*
+ * `week-clear.mp4` is optional and may not be in `public/` at all.
+ *
+ * The celebration clip was not supplied with the other two, and shipping a
+ * guessed one would have been worse than shipping none -- a meme that misses
+ * is more conspicuous than no meme. So the banner does not depend on it: if
+ * the file is absent the video element errors, hides itself, and the line
+ * stands on its own. Drop any mp4 at that path and it appears, with no code
+ * change and no deploy beyond the file.
+ */
 const CLIP: Record<Exclude<BehindTier, "none">, string> = {
   week: "/behind-week.mp4",
   month: "/behind-dog.mp4",
+  clear: "/week-clear.mp4",
 };
 
 export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
@@ -67,6 +78,9 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
   // The inline clip is invisible until the flight lands on it, so the two are
   // never both on screen -- which would read as a duplicate rather than a move.
   const [landed, setLanded] = useState(false);
+  // Set when the clip 404s, which is the supported state for the celebration
+  // until its file exists.
+  const [noClip, setNoClip] = useState(false);
 
   const src = tier === "none" ? null : CLIP[tier];
 
@@ -110,6 +124,13 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
       "pointer-events:none",
       "will-change:transform,opacity",
     ].join(";");
+    // A missing file must not leave the resting clip invisible behind an
+    // overlay that will never arrive.
+    fly.addEventListener("error", () => {
+      setNoClip(true);
+      setLanded(true);
+      fly.remove();
+    });
     document.body.appendChild(fly);
     void fly.play().catch(() => undefined);
 
@@ -164,18 +185,25 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
 
   if (tier === "none" || !src) return null;
 
-  const headline =
-    tier === "week"
+  const clear = tier === "clear";
+  const headline = clear
+    ? "Every day this week is in."
+    : tier === "week"
       ? `Over a week of this month is still blank — ${missing} days.`
       : `${missing} day${missing === 1 ? "" : "s"} this month are still blank.`;
-  const next =
-    tier === "week"
+  const next = clear
+    ? "Nothing owed. Today is the only one left to keep it that way."
+    : tier === "week"
       ? "Start with the most recent one. The strip below goes straight there."
       : "Pick one off the strip below. They fill in faster than they look.";
 
   return (
-    <section className="flex items-center gap-4 rounded-xl border border-brand/30 bg-brand-soft px-4 py-3 shadow-card">
-      {!stillOnly && (
+    <section
+      className={`flex items-center gap-4 rounded-xl border px-4 py-3 shadow-card ${
+        clear ? "border-success/30 bg-success-soft" : "border-brand/30 bg-brand-soft"
+      }`}
+    >
+      {!stillOnly && !noClip && (
         <video
           ref={slot}
           key={src}
@@ -185,6 +213,7 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
           muted
           playsInline
           aria-hidden="true"
+          onError={() => setNoClip(true)}
           style={{ width: SMALL_W, height: SMALL_H }}
           className={`shrink-0 rounded-lg object-cover transition-opacity duration-200 ${
             landed ? "opacity-100" : "opacity-0"
@@ -192,7 +221,13 @@ export function BehindMeme({ coverage }: { coverage: MonthCoverage | null }) {
         />
       )}
       <div className="min-w-0">
-        <p className="text-[15px] leading-snug font-bold tracking-tight text-brand">{headline}</p>
+        <p
+          className={`text-[15px] leading-snug font-bold tracking-tight ${
+            clear ? "text-success" : "text-brand"
+          }`}
+        >
+          {headline}
+        </p>
         <p className="mt-0.5 text-[13px] text-foreground/80">{next}</p>
       </div>
     </section>

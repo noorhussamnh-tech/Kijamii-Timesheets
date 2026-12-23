@@ -26,7 +26,7 @@
  * One missed day is a Tuesday. Two out of three is a pattern.
  */
 import type { MonthCoverage } from "@/lib/domain/coverage";
-import { toDateKey } from "@/lib/domain/week";
+import { currentWeekKey, isDateInWeek, toDateKey } from "@/lib/domain/week";
 
 /** Elapsed working days needed before the share means anything. */
 export const MIN_DAYS = 3;
@@ -53,7 +53,7 @@ export const WEEK = 5;
  * other, which is funny precisely once. The worse state wins and the other
  * says nothing.
  */
-export type BehindTier = "week" | "month" | "none";
+export type BehindTier = "week" | "month" | "clear" | "none";
 
 export interface BehindState {
   /** Working days this month, excluding today, that have nothing on them. */
@@ -62,14 +62,23 @@ export interface BehindState {
   elapsed: number;
   /** 0 to 1. The share of those days with nothing logged. */
   share: number;
-  /** Which, if any, of the two states applies. Never both. */
+  /** Which single state applies. Never more than one. */
   tier: BehindTier;
+  /** Working days of the current week, before today, all with hours on them. */
+  weekClear: boolean;
   /** Convenience for "say something at all". */
   wellBehind: boolean;
 }
 
 export function behindState(coverage: MonthCoverage | null, today: Date = new Date()): BehindState {
-  const none: BehindState = { missing: 0, elapsed: 0, share: 0, tier: "none", wellBehind: false };
+  const none: BehindState = {
+    missing: 0,
+    elapsed: 0,
+    share: 0,
+    tier: "none",
+    weekClear: false,
+    wellBehind: false,
+  };
   if (!coverage) return none;
 
   const todayKey = toDateKey(today);
@@ -82,10 +91,44 @@ export function behindState(coverage: MonthCoverage | null, today: Date = new Da
   if (elapsed <= 0) return none;
   const share = missing / elapsed;
 
-  // Order matters: a week of blanks outranks a third of the month, and a
-  // person in both states only ever sees the first.
-  const tier: BehindTier =
-    missing > WEEK ? "week" : elapsed >= MIN_DAYS && share > THRESHOLD ? "month" : "none";
+  /*
+   * A clean week: every working day of the current week that has already been
+   * and gone has something on it.
+   *
+   * Today is excluded here for the same reason it is excluded everywhere else
+   * in this file -- it is the day you are about to fill in, and a day that is
+   * not over yet is not a gap. It does mean the praise can land on a Sunday
+   * with only one day behind it, which is why it needs at least one elapsed
+   * day to be true at all: "well done, nothing has happened yet" is not praise
+   * worth printing.
+   */
+  const week = currentWeekKey(today);
+  const inWeek = (day: string) => isDateInWeek(day, week) && day !== todayKey;
+  const weekLogged = coverage.logged.filter(inWeek).length;
+  const weekMissing = coverage.missing.filter(inWeek).length;
+  const weekClear = weekLogged > 0 && weekMissing === 0;
 
-  return { missing, elapsed, share, tier, wellBehind: tier !== "none" };
+  /*
+   * One state, never two. Somebody six days behind is almost always also past
+   * a third of the month, so without an order both would be true at once and
+   * the page would stack memes. The worse state wins; being clear is only
+   * reported when nothing is owed.
+   */
+  const tier: BehindTier =
+    missing > WEEK
+      ? "week"
+      : elapsed >= MIN_DAYS && share > THRESHOLD
+        ? "month"
+        : weekClear
+          ? "clear"
+          : "none";
+
+  return {
+    missing,
+    elapsed,
+    share,
+    tier,
+    weekClear,
+    wellBehind: tier === "week" || tier === "month",
+  };
 }

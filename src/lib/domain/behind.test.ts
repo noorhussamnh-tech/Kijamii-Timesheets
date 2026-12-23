@@ -105,6 +105,31 @@ describe("behindState", () => {
     expect(state.tier).toBe("month");
   });
 
+  // March 2027 starts on a Monday, so the 14th is a Sunday and the week of
+  // the 17th runs Sun 14 to Thu 18.
+  it("reports a clear week when every elapsed day of it is filled", () => {
+    const logged = [d(1), d(2), d(3), d(4), d(5), d(8), d(9), d(15), d(16)];
+    const state = behindState(coverage([], logged), on(17));
+    expect(state.weekClear).toBe(true);
+    expect(state.tier).toBe("clear");
+    expect(state.wellBehind).toBe(false);
+  });
+
+  it("is not a clear week when a day of it is blank", () => {
+    const logged = [d(1), d(2), d(3), d(4), d(5), d(8), d(9), d(16)];
+    const state = behindState(coverage([d(15)], logged), on(17));
+    expect(state.weekClear).toBe(false);
+    expect(state.tier).toBe("none");
+  });
+
+  it("never congratulates somebody who is also behind", () => {
+    // This week is spotless, the rest of the month is not.
+    const missing = Array.from({ length: 7 }, (_, i) => d(i + 1));
+    const state = behindState(coverage(missing, [d(15), d(16)]), on(17));
+    expect(state.weekClear).toBe(true);
+    expect(state.tier).toBe("week");
+  });
+
   it("never reports both tiers, so two memes cannot stack", () => {
     // Deliberately deep in both states at once.
     const missing = Array.from({ length: 9 }, (_, i) => d(i + 1));
