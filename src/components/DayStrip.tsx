@@ -56,9 +56,14 @@ export function DayStrip({ days }: { days: RecentDay[] | null }) {
               title={`${format(date, "EEEE d MMMM")}${filled ? ` · ${day.hours}h` : " · nothing logged"}`}
               className={cn(
                 "num flex w-[46px] flex-col items-center rounded-md border px-1 py-1 text-[10px] leading-tight transition-colors",
-                filled && "border-success/30 bg-success-soft text-success hover:border-success",
-                owed && "border-warning/30 bg-warning-soft text-warning hover:border-warning",
-                !filled && !owed && "border-transparent bg-surface-muted text-muted-foreground",
+                // What you did is the loud thing. A blank day is the default
+                // state of a timesheet, not a fault, and twenty amber cells
+                // stopped being a warning and became wallpaper -- the one day
+                // with work on it was the quietest cell on the row. The
+                // warning still exists, once, as the count in the header.
+                filled && "border-lime-ink/40 bg-lime-soft text-lime-ink hover:border-lime-ink",
+                owed && "border-border-strong text-muted-foreground hover:border-foreground/40",
+                !filled && !owed && "border-transparent bg-surface-muted text-muted-foreground/60",
                 // The day you are on outranks what is on it: this is a picker,
                 // and a picker that does not say where you are is a list.
                 current && "ring-2 ring-ring ring-offset-1 ring-offset-surface",

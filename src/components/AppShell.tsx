@@ -49,10 +49,17 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
+              // Every destination reads white and bold, whether or not you are
+              // on it. Dimming the ones you are not on made the rail look
+              // half-disabled, and these are five places you are allowed to
+              // go, not four greyed-out ones and a live one. The page you are
+              // on is still unmistakable -- it carries the filled pill and the
+              // lime icon -- so the state is shown by what is added rather
+              // than by taking legibility away from everything else.
+              "flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-bold transition-colors",
               active
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                : "text-sidebar-accent-foreground hover:bg-sidebar-accent/60",
             )}
           >
             {/* The icon takes the accent on the page you are on, so the
