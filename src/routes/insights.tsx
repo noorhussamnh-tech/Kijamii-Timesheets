@@ -12,7 +12,7 @@ import { HoursByAccount } from "@/components/HoursByAccount";
 import { fetchMyStats } from "@/lib/data/api";
 import { useTheme } from "@/lib/theme";
 import { milestoneFor, type Milestone } from "@/lib/domain/milestones";
-import { CATEGORICAL, personalityColor } from "@/lib/viz/palette";
+import { CELEBRATION, personalityColor } from "@/lib/viz/palette";
 import {
   billableShare,
   buildTrivia,
@@ -236,7 +236,7 @@ function Insights() {
   const trivia = buildTrivia(stats);
   const weekday = busiestWeekday(stats);
   const firstName = employee?.fullName?.split(" ")[0] ?? "there";
-  const confettiColors = CATEGORICAL.map((slot) => slot.light);
+  const confettiColors = CELEBRATION;
 
   if (stats.entryCount === 0) {
     return (

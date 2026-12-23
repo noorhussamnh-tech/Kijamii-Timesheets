@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { fetchMyLoggedDays } from "@/lib/data/api";
 import { monthCoverage, recentDays, type DayCoverage } from "@/lib/domain/coverage";
 import { missingFields } from "@/lib/domain/validation";
-import { CATEGORICAL } from "@/lib/viz/palette";
+import { CELEBRATION } from "@/lib/viz/palette";
 import { dayLabel, toDateKey } from "@/lib/domain/week";
 import { useTimesheet } from "@/lib/timesheet-store";
 
@@ -153,18 +153,10 @@ function TimesheetPage() {
 
   return (
     <>
-      {justSubmitted > 0 && (
-        <Confetti
-          key={`sent-${justSubmitted}`}
-          fire
-          palette={CATEGORICAL.map((slot) => slot.light)}
-        />
-      )}
+      {justSubmitted > 0 && <Confetti key={`sent-${justSubmitted}`} fire palette={CELEBRATION} />}
       {/* Keyed by the counter so the tenth entry of the day gets its own burst
           rather than reusing a layer that has already fallen. */}
-      {justLogged > 0 && (
-        <Confetti key={`row-${justLogged}`} fire palette={CATEGORICAL.map((slot) => slot.light)} />
-      )}
+      {justLogged > 0 && <Confetti key={`row-${justLogged}`} fire palette={CELEBRATION} />}
       <div className="space-y-4 pb-2">
         <DailyNote coverage={coverage} />
         <DayNav />

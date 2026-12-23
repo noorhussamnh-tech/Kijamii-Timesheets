@@ -10,6 +10,18 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+        /*
+         * The house gradient, for the single most important action on a
+         * screen and nothing else -- submitting the week. A gradient on every
+         * button is not a gradient, it is a theme, and then the one control
+         * that actually sends something has no way left to stand out.
+         *
+         * Hover brightens rather than shifting the gradient: animating the
+         * stops makes the fill appear to slide under the cursor, which reads
+         * as a rendering fault.
+         */
+        brand:
+          "brand-gradient text-white shadow-[var(--shadow-glow)] transition-[filter,box-shadow] hover:brightness-110",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",

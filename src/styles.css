@@ -43,6 +43,13 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-soft: var(--brand-soft);
+  /* The lime is a guest, not a member of the family. It is here as a token so
+     it can be used, and used sparingly: one mark per screen, on the few things
+     that are genuinely good news. A page with lime in four places has no
+     accent, only a second brand colour. */
+  --color-lime: var(--lime);
+  --color-lime-ink: var(--lime-ink);
+  --color-lime-soft: var(--lime-soft);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
@@ -66,77 +73,116 @@
 }
 
 @theme {
-  --shadow-card: 0 1px 2px 0 oklch(0.2 0.02 260 / 0.05);
-  --shadow-raised: 0 8px 24px -12px oklch(0.2 0.02 260 / 0.22);
+  /* Tinted with the house violet rather than neutral black. A grey shadow
+     under a violet-tinted card is the thing that makes an otherwise clean
+     interface look slightly dirty. */
+  --shadow-card: 0 1px 2px 0 oklch(0.2 0.06 291 / 0.06);
+  --shadow-raised: 0 8px 24px -12px oklch(0.2 0.06 291 / 0.24);
+  --shadow-glow: 0 6px 24px -8px oklch(0.552 0.232 299 / 0.45);
 }
 
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.973 0.003 250);
-  --foreground: oklch(0.219 0.014 260);
+  /* The canvas carries the faintest violet rather than a neutral grey, so the
+     white cards read as lifted out of the gradient family instead of dropped
+     onto unrelated paper. At this chroma it is felt and not seen. */
+  --background: oklch(0.981 0.006 300);
+  --foreground: oklch(0.225 0.022 290);
   /* Headings sit darker than body text so titles carry real weight on a
      light background, where the slate foreground reads as grey. */
-  --heading: oklch(0.16 0.008 260);
+  --heading: oklch(0.17 0.026 292);
   --surface: oklch(1 0 0);
-  --surface-muted: oklch(0.966 0.004 250);
+  --surface-muted: oklch(0.972 0.009 300);
 
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.219 0.014 260);
+  --card-foreground: oklch(0.225 0.022 290);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.219 0.014 260);
+  --popover-foreground: oklch(0.225 0.022 290);
 
-  --primary: oklch(0.245 0.017 262);
-  --primary-foreground: oklch(0.985 0.002 250);
-  --secondary: oklch(0.958 0.004 250);
-  --secondary-foreground: oklch(0.3 0.015 262);
-  --muted: oklch(0.958 0.004 250);
-  --muted-foreground: oklch(0.545 0.014 258);
-  --accent: oklch(0.951 0.006 250);
-  --accent-foreground: oklch(0.28 0.015 262);
+  /* Primary is the ink the gradient resolves to when it has to be a solid --
+     a near-black with violet in it, so a plain button belongs to the same
+     scheme as the gradient one beside it. */
+  --primary: oklch(0.262 0.072 291);
+  --primary-foreground: oklch(0.985 0.004 300);
+  --secondary: oklch(0.964 0.009 300);
+  --secondary-foreground: oklch(0.31 0.035 291);
+  --muted: oklch(0.964 0.009 300);
+  --muted-foreground: oklch(0.545 0.025 292);
+  --accent: oklch(0.955 0.014 300);
+  --accent-foreground: oklch(0.29 0.035 291);
 
-  --brand: oklch(0.588 0.196 26.5);
-  --brand-foreground: oklch(0.99 0.005 60);
-  --brand-soft: oklch(0.955 0.03 30);
+  /* The centre of the gradient, used wherever a single accent colour is
+     needed. Violet rather than the magenta end: magenta at the chroma this
+     needs does not hold 4.5:1 on white, and this accent carries text. */
+  --brand: oklch(0.552 0.232 299);
+  --brand-foreground: oklch(0.99 0.004 300);
+  --brand-soft: oklch(0.966 0.026 300);
 
-  --destructive: oklch(0.556 0.207 25);
+  /*
+   * The three stops, as tokens rather than literals, so every gradient in the
+   * app bends the same way and one edit moves all of them.
+   */
+  --grad-from: oklch(0.635 0.248 344);
+  --grad-via: oklch(0.552 0.238 299);
+  --grad-to: oklch(0.558 0.191 262);
+
+  /*
+   * Kijamii lime. Two values, because one cannot do both jobs: the bright one
+   * is the brand lime and belongs on dark surfaces, where it sings; on white
+   * it is nearly invisible, so text and icons on the light page use the ink
+   * version instead.
+   */
+  --lime: oklch(0.928 0.187 126);
+  --lime-ink: oklch(0.515 0.142 132);
+  --lime-soft: oklch(0.962 0.068 126);
+
+  --destructive: oklch(0.567 0.213 18);
   --destructive-foreground: oklch(0.99 0.003 60);
-  --warning: oklch(0.62 0.135 72);
-  --warning-soft: oklch(0.968 0.04 85);
-  --success: oklch(0.52 0.12 155);
-  --success-soft: oklch(0.955 0.04 158);
-  --info: oklch(0.5 0.12 250);
-  --info-soft: oklch(0.955 0.025 250);
+  --warning: oklch(0.675 0.148 68);
+  --warning-soft: oklch(0.968 0.04 80);
+  --success: oklch(0.545 0.145 148);
+  --success-soft: oklch(0.958 0.05 142);
+  --info: oklch(0.558 0.175 262);
+  --info-soft: oklch(0.958 0.03 265);
 
   /*
    * Five steps for a heat grid, palest to deepest.
    *
-   * Blue rather than the brand accent on purpose. Brand red is the colour
-   * this app uses to say "something is wrong", and a grid of hours is not a
-   * grid of problems -- a whole table of it would read as an alarm and mean
-   * nothing. This is the first hue of the categorical palette, taken down to
-   * a sequential ramp, so the busiest cell is unmistakable and the body text
-   * stays legible on every step.
+   * The brand violet, taken down to a sequential ramp. It could not be the
+   * accent before, when the accent was red: a whole table of brand colour
+   * would have read as a table of alarms. Red now means only `destructive`,
+   * so the ramp is free to be the house colour -- and a grid that shades from
+   * the same hue as the rest of the chrome looks like part of the page rather
+   * than a chart pasted into it. Body text stays legible on every step.
    */
-  --heat-1: oklch(0.962 0.016 250);
-  --heat-2: oklch(0.906 0.042 250);
-  --heat-3: oklch(0.836 0.072 250);
-  --heat-4: oklch(0.762 0.102 250);
-  --heat-5: oklch(0.688 0.126 250);
+  --heat-1: oklch(0.966 0.018 300);
+  --heat-2: oklch(0.913 0.048 300);
+  --heat-3: oklch(0.849 0.086 300);
+  --heat-4: oklch(0.779 0.126 300);
+  --heat-5: oklch(0.704 0.166 300);
 
-  --border: oklch(0.917 0.005 255);
-  --border-strong: oklch(0.86 0.008 255);
-  --input: oklch(0.9 0.006 255);
-  --ring: oklch(0.588 0.196 26.5);
+  --border: oklch(0.918 0.009 297);
+  --border-strong: oklch(0.852 0.014 297);
+  --input: oklch(0.902 0.011 297);
+  --ring: oklch(0.552 0.232 299);
 
-  --sidebar: oklch(0.205 0.014 262);
-  --sidebar-foreground: oklch(0.9 0.006 255);
-  --sidebar-primary: oklch(0.588 0.196 26.5);
-  --sidebar-primary-foreground: oklch(0.99 0.005 60);
-  --sidebar-accent: oklch(0.27 0.015 262);
-  --sidebar-accent-foreground: oklch(0.97 0.003 250);
-  --sidebar-border: oklch(0.3 0.015 262);
-  --sidebar-ring: oklch(0.588 0.196 26.5);
+  /* The rail is the one large field of deep colour in the app, so it is the
+     darkest point of the gradient rather than a neutral navy. The gradient
+     itself is painted by `.rail-gradient`; this is its base and the colour
+     anything solid on the rail falls back to. */
+  --sidebar: oklch(0.196 0.052 291);
+  --sidebar-foreground: oklch(0.902 0.014 297);
+  /* Lime earns its one appearance in the chrome here: the mark on the page
+     you are on, on the only dark field in the app, where it is unmissable and
+     costs nothing in contrast. Through the token, not a copy of its value, so
+     there is one lime in this file and not two that can drift apart. */
+  --sidebar-primary: var(--lime);
+  --sidebar-primary-foreground: oklch(0.21 0.05 130);
+  --sidebar-accent: oklch(0.278 0.064 293);
+  --sidebar-accent-foreground: oklch(0.972 0.006 300);
+  --sidebar-border: oklch(0.325 0.058 293);
+  --sidebar-ring: var(--lime);
 }
 
 /*
@@ -145,54 +191,75 @@
  * and semantic hues kept, tuned for dark contrast.
  */
 .dark {
-  --background: oklch(0.155 0.008 265);
-  --foreground: oklch(0.93 0.006 255);
+  /* Pulled down so the lifted rail has something to sit against. */
+  --background: oklch(0.142 0.026 291);
+  --foreground: oklch(0.932 0.012 297);
   /* On dark the body colour is already bright; headings go a touch brighter. */
-  --heading: oklch(0.985 0.002 255);
-  --surface: oklch(0.19 0.009 265);
-  --surface-muted: oklch(0.175 0.009 265);
+  --heading: oklch(0.985 0.004 300);
+  --surface: oklch(0.196 0.034 291);
+  --surface-muted: oklch(0.179 0.031 291);
 
-  --card: oklch(0.2 0.009 265);
-  --card-foreground: oklch(0.93 0.006 255);
-  --popover: oklch(0.2 0.009 265);
-  --popover-foreground: oklch(0.93 0.006 255);
+  --card: oklch(0.206 0.035 291);
+  --card-foreground: oklch(0.932 0.012 297);
+  --popover: oklch(0.206 0.035 291);
+  --popover-foreground: oklch(0.932 0.012 297);
 
-  --primary: oklch(0.93 0.006 255);
-  --primary-foreground: oklch(0.17 0.009 265);
-  --secondary: oklch(0.24 0.01 265);
-  --secondary-foreground: oklch(0.9 0.006 255);
-  --muted: oklch(0.24 0.01 265);
-  --muted-foreground: oklch(0.62 0.014 260);
-  --accent: oklch(0.26 0.011 265);
-  --accent-foreground: oklch(0.93 0.006 255);
+  --primary: oklch(0.932 0.012 297);
+  --primary-foreground: oklch(0.175 0.032 291);
+  --secondary: oklch(0.248 0.04 291);
+  --secondary-foreground: oklch(0.902 0.012 297);
+  --muted: oklch(0.248 0.04 291);
+  --muted-foreground: oklch(0.638 0.026 294);
+  --accent: oklch(0.268 0.044 291);
+  --accent-foreground: oklch(0.932 0.012 297);
 
-  --brand: oklch(0.66 0.18 28);
-  --brand-foreground: oklch(0.16 0.01 30);
-  --brand-soft: oklch(0.3 0.06 30);
+  /* Lifted and softened for the dark field: the light-mode violet is too
+     dense to read as an accent against a near-black violet canvas. */
+  --brand: oklch(0.705 0.198 300);
+  --brand-foreground: oklch(0.165 0.035 300);
+  --brand-soft: oklch(0.305 0.088 300);
 
-  --destructive: oklch(0.65 0.18 27);
-  --destructive-foreground: oklch(0.16 0.01 30);
-  --warning: oklch(0.78 0.14 80);
-  --warning-soft: oklch(0.3 0.05 80);
-  --success: oklch(0.72 0.13 158);
-  --success-soft: oklch(0.28 0.045 158);
-  --info: oklch(0.72 0.12 250);
-  --info-soft: oklch(0.28 0.045 250);
+  --grad-from: oklch(0.705 0.218 345);
+  --grad-via: oklch(0.688 0.202 300);
+  --grad-to: oklch(0.672 0.172 263);
+
+  --lime: oklch(0.928 0.187 126);
+  --lime-ink: oklch(0.878 0.178 126);
+  --lime-soft: oklch(0.312 0.082 130);
+
+  --destructive: oklch(0.672 0.188 22);
+  --destructive-foreground: oklch(0.165 0.012 30);
+  --warning: oklch(0.792 0.145 78);
+  --warning-soft: oklch(0.302 0.055 78);
+  --success: oklch(0.738 0.148 150);
+  --success-soft: oklch(0.285 0.055 148);
+  --info: oklch(0.725 0.145 263);
+  --info-soft: oklch(0.288 0.055 263);
 
   /* The same five steps, built for the dark surface rather than flipped. */
-  --heat-1: oklch(0.242 0.026 250);
-  --heat-2: oklch(0.292 0.048 250);
-  --heat-3: oklch(0.346 0.068 250);
-  --heat-4: oklch(0.404 0.086 250);
-  --heat-5: oklch(0.468 0.104 250);
+  --heat-1: oklch(0.248 0.038 300);
+  --heat-2: oklch(0.302 0.062 300);
+  --heat-3: oklch(0.358 0.092 300);
+  --heat-4: oklch(0.418 0.122 300);
+  --heat-5: oklch(0.482 0.148 300);
 
-  --border: oklch(0.27 0.01 265);
-  --border-strong: oklch(0.34 0.012 265);
-  --input: oklch(0.3 0.011 265);
-  --ring: oklch(0.66 0.18 28);
+  --border: oklch(0.278 0.036 291);
+  --border-strong: oklch(0.348 0.042 291);
+  --input: oklch(0.308 0.038 291);
+  --ring: oklch(0.705 0.198 300);
 
-  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.4);
-  --shadow-raised: 0 8px 24px -12px oklch(0 0 0 / 0.6);
+  --sidebar: oklch(0.138 0.032 291);
+  --sidebar-foreground: oklch(0.888 0.014 297);
+  --sidebar-primary: var(--lime);
+  --sidebar-primary-foreground: oklch(0.19 0.045 130);
+  --sidebar-accent: oklch(0.242 0.048 293);
+  --sidebar-accent-foreground: oklch(0.968 0.006 300);
+  --sidebar-border: oklch(0.288 0.044 293);
+  --sidebar-ring: var(--lime);
+
+  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.45);
+  --shadow-raised: 0 8px 24px -12px oklch(0 0 0 / 0.65);
+  --shadow-glow: 0 6px 28px -8px oklch(0.688 0.202 300 / 0.5);
 }
 
 @layer base {
@@ -200,11 +267,34 @@
     border-color: var(--color-border);
   }
 
+  /*
+   * The canvas.
+   *
+   * Two very wide, very weak radial washes -- magenta top-left, blue
+   * bottom-right -- over the flat background, so the page has depth without
+   * anything on it being tinted. They are `fixed`, so the wash belongs to the
+   * window and does not slide around behind a long timesheet, and they sit at
+   * an alpha where you would struggle to point at them: the moment a wash is
+   * visible as a wash on a tool people use every day, it is decoration that
+   * competes with the data. Minimalism here means the gradient is the thing
+   * you feel and the numbers are the thing you see.
+   */
   body {
     background-color: var(--color-background);
+    background-image:
+      radial-gradient(70rem 48rem at 8% -12%, oklch(0.635 0.248 344 / 0.055), transparent 60%),
+      radial-gradient(62rem 44rem at 102% 108%, oklch(0.558 0.191 262 / 0.06), transparent 62%);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(70rem 48rem at 8% -12%, oklch(0.705 0.218 345 / 0.13), transparent 60%),
+      radial-gradient(62rem 44rem at 102% 108%, oklch(0.672 0.172 263 / 0.14), transparent 62%);
   }
 
   /*
@@ -274,6 +364,65 @@
 
 @utility heat-5 {
   background-color: var(--heat-5);
+}
+
+/*
+ * The house gradient, in the three places it is allowed to appear.
+ *
+ * One direction, one set of stops, from the tokens above. The restraint is
+ * the design: a gradient on the rail, a gradient on the one button that
+ * submits the week, and a hairline at the top of the page. Everything else is
+ * white card and hairline border. Put it on every panel and it stops being
+ * state of the art and starts being a 2012 dashboard.
+ */
+@utility brand-gradient {
+  background-image: linear-gradient(
+    135deg,
+    var(--grad-from) 0%,
+    var(--grad-via) 52%,
+    var(--grad-to) 100%
+  );
+}
+
+/* The rail. A steeper angle than the buttons and a deeper finish, so the one
+   tall element in the app reads as a surface rather than a big control. */
+@utility rail-gradient {
+  background-color: var(--color-sidebar);
+  background-image: linear-gradient(
+    168deg,
+    oklch(0.312 0.128 342) 0%,
+    oklch(0.242 0.102 300) 42%,
+    oklch(0.182 0.062 268) 100%
+  );
+}
+
+/*
+ * In dark mode the rail keeps very nearly its light-mode colour, which looks
+ * wrong written down and is right on screen: the rail is a brand surface, not
+ * a themed one, so it should be the same object in both. Taking it darker to
+ * "match dark mode" is what the first attempt did, and it put a 0.18 rail
+ * against a 0.16 canvas -- the gradient stopped reading and the page became
+ * one undifferentiated purple-black field. It is lifted a touch here instead,
+ * so the edge against the canvas is unmistakable.
+ */
+.dark .rail-gradient {
+  background-image: linear-gradient(
+    168deg,
+    oklch(0.328 0.142 342) 0%,
+    oklch(0.256 0.116 300) 44%,
+    oklch(0.198 0.076 268) 100%
+  );
+}
+
+/* The hairline. Three pixels of the full gradient across the top of the
+   working area -- the whole brand statement, costing no attention. */
+@utility brand-hairline {
+  background-image: linear-gradient(
+    90deg,
+    var(--grad-from) 0%,
+    var(--grad-via) 50%,
+    var(--grad-to) 100%
+  );
 }
 
 @utility kijamii-wordmark {

@@ -64,7 +64,7 @@ function SignIn() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_440px]">
-      <div className="hidden flex-col justify-between bg-sidebar px-10 py-10 lg:flex">
+      <div className="rail-gradient hidden flex-col justify-between px-10 py-10 lg:flex">
         <KijamiiMark />
         <div className="max-w-sm">
           <h2 className="mt-2 text-2xl font-bold text-sidebar-accent-foreground">

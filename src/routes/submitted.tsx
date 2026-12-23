@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatHours } from "@/lib/domain/totals";
 import { weekRangeLabel } from "@/lib/domain/week";
 import { useTimesheet } from "@/lib/timesheet-store";
-import { CATEGORICAL } from "@/lib/viz/palette";
+import { CELEBRATION } from "@/lib/viz/palette";
 
 export const Route = createFileRoute("/submitted")({
   head: () => ({
@@ -79,9 +79,7 @@ function Submitted() {
     <>
       {/* Not for "this week was already submitted": nothing was filed, and a
           burst for a no-op is how the effect stops meaning anything. */}
-      {!lastSubmission.alreadySubmitted && (
-        <Confetti fire palette={CATEGORICAL.map((slot) => slot.light)} />
-      )}
+      {!lastSubmission.alreadySubmitted && <Confetti fire palette={CELEBRATION} />}
       <div className="mx-auto max-w-lg rounded-xl border bg-surface p-6 shadow-card">
         <div className="flex items-center gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success-soft">

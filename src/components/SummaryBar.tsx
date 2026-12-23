@@ -34,7 +34,13 @@ export function SummaryBar({ onSubmit }: { onSubmit: () => void }) {
         >
           <Save className="size-3.5" /> Save draft
         </Button>
-        <Button size="sm" className="gap-2 px-4" disabled={submitting} onClick={onSubmit}>
+        <Button
+          variant="brand"
+          size="sm"
+          className="gap-2 px-4"
+          disabled={submitting}
+          onClick={onSubmit}
+        >
           {submitting ? (
             <Loader2 className="size-3.5 animate-spin" />
           ) : (

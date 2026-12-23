@@ -110,7 +110,7 @@ function ShellChrome({
 
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-screen flex-col justify-between bg-sidebar px-4 py-5 lg:flex">
+      <aside className="rail-gradient sticky top-0 hidden h-screen flex-col justify-between px-4 py-5 lg:flex">
         <div className="space-y-6">
           <KijamiiMark />
           <div>
@@ -142,7 +142,11 @@ function ShellChrome({
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 border-b bg-surface/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b bg-surface/80 backdrop-blur-xl">
+          {/* Three pixels of the full gradient, pinned to the top of the
+              working area. It is the whole brand statement on this screen and
+              it asks for none of the attention the week below it needs. */}
+          <div aria-hidden className="brand-hairline h-[3px] w-full" />
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -152,7 +156,7 @@ function ShellChrome({
                     <span className="sr-only">Open navigation</span>
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[260px] bg-sidebar p-4">
+                <SheetContent side="left" className="rail-gradient w-[260px] p-4">
                   <SheetTitle className="sr-only">Navigation</SheetTitle>
                   <div className="space-y-6">
                     <KijamiiMark />
