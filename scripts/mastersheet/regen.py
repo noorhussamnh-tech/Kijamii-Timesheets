@@ -28,6 +28,28 @@ def visible(records):
     """Drop the hidden people from a list of records keyed by email."""
     return [r for r in records if (r.get("email") or "").strip().lower() not in HIDDEN]
 
+# Noor's account -> market attributions, from scripts/accounts/markets.tsv.
+#
+# These used to reach only the accounts somebody TYPED into the Other box,
+# because the market lived in accounts.json, which is the canonicaliser for
+# typed names. A client picked from the dropdown never passed through it, so
+# an attribution she had already made sat unused: MYF was recorded as EG and
+# still showed 259.50 hours with no market.
+#
+# The gap-fill belongs to the account, not to how the account was chosen, so
+# it is applied here to every row. It only ever FILLS a blank: a market on the
+# entry itself always wins, because the person doing the work knows which
+# market it was for better than a per-account default does.
+MARKET_OF = {}
+for _name, _market in canon.load_markets():
+    if _market:
+        MARKET_OF[_name.strip().lower()] = _market
+
+# Two spellings of one client each. She confirmed both: "Amana Foods = Hana",
+# and Oxford is Oxford Brookes. Folding them here keeps one line per client on
+# the By account tab instead of two half-sized ones.
+ALIAS = {"amana foods": "Hana", "oxford": "Oxford Brookes"}
+
 MAPF = "/home/user/Kijamii-Timesheets/scripts/accounts/accounts.json"
 MAP = json.load(open(MAPF))
 OTHER = "Other (please fill in)"
@@ -38,10 +60,16 @@ live = visible(json.load(open("rows_live.json")))
 # attempt. The durable org data is committed as org.json; fall back to it.
 old = json.load(open("data.json" if os.path.exists("data.json") else "org.json"))
 
+def fill(acct, market):
+    """One account's market: the entry's own if it has one, else Noor's."""
+    return market or MARKET_OF.get((acct or "").strip().lower())
+
+
 def resolve(client, other, market):
     """Canonical account and market for one row. Markets gap-fill only."""
     if client != OTHER:
-        return client, market, "Dropdown"
+        acct = ALIAS.get(client.strip().lower(), client)
+        return acct, fill(acct, market), "Dropdown"
     t = (other or "").strip()
     if not t:
         return "Not named (Other box blank)", market, "Typed, blank"
@@ -50,8 +78,10 @@ def resolve(client, other, market):
     key = canon.match(t, MAP)
     if key:
         a = MAP["accounts"][key]
-        return a["name"], market or a.get("market"), "Typed, mapped"
-    return t, market, "Typed, UNMAPPED"
+        acct = ALIAS.get(a["name"].strip().lower(), a["name"])
+        return acct, fill(acct, market) or a.get("market"), "Typed, mapped"
+    acct = ALIAS.get(t.strip().lower(), t)
+    return acct, fill(acct, market), "Typed, UNMAPPED"
 
 agg = collections.OrderedDict()
 for r in live:
