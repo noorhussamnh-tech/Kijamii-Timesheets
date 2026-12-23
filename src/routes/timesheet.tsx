@@ -4,6 +4,7 @@ import { subDays } from "date-fns";
 import { AlertCircle } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
+import { BehindMeme } from "@/components/BehindMeme";
 import { Confetti } from "@/components/Confetti";
 import { DailyNote } from "@/components/DailyNote";
 import { DayNav } from "@/components/DayNav";
@@ -169,6 +170,9 @@ function TimesheetPage() {
       {justLogged > 0 && <Confetti key={`row-${justLogged}`} fire palette={CELEBRATION} />}
       <div className="space-y-4 pb-2">
         <DailyNote coverage={coverage} />
+        {/* Only here. Never the team page and never the admin overview --
+            nobody's manager sees somebody else's dog. */}
+        <BehindMeme coverage={coverage} />
         <DayNav />
         <DayStrip days={strip} />
 
