@@ -250,7 +250,7 @@ in the reports at zero hours from the moment the directory has them.
 | ------------- | ---------------- | ----------------------------------------------------------------------------------------------------------- |
 | Entity        | `primary_market` | `Kijamii` → EG, `UAE` → UAE, `KSA` → KSA. Decides the working week.                                         |
 | Business Unit | `department`     | `Client Servicing` → Account Management, `Media Planning & Buying` → Media Buying, `Regional` → Management. |
-| Sub-Unit      | `department`     | Only within Creative: Studio, Sports and Entertainment are departments of their own.                        |
+| Sub-Unit      | `department`     | Only within Creative: Studio, Sports and Entertainment are departments of their own. Also a fallback for `primary_market` when Entity is blank -- see below. |
 | Function      | `job_function`   | Verbatim.                                                                                                   |
 | Position      | `title`          | Verbatim.                                                                                                   |
 
@@ -260,10 +260,32 @@ records the entity that employs somebody, and the sheet itself has Egypt-entity
 staff working KSA accounts. The market on each logged row still comes from the
 client, so the reporting stays market-accurate.
 
-An unrecognised entity leaves the person un-onboarded rather than guessed at:
-they are told their record is missing a region instead of being given the wrong
-working week. An address that is not in the sheet at all is told so, and asked
-to speak to People & Culture.
+A blank or unrecognised entity no longer stops anybody. The sub-unit is read
+instead -- People & Culture write the market there for the Saudi teams, as
+`AMCC KSA`, `Community Management|KSA`, `Accounting|KSA` -- and where neither
+column settles it the person is still onboarded on the Sunday-to-Thursday week.
+An address that is not in the sheet at all is told so, and asked to speak to
+People & Culture.
+
+**A blank cell never erases a value.** `ts_my_profile()` applies the directory
+on every profile load, so for a long time a directory row with no entity -- any
+joiner added since the last People & Culture sync -- nulled that person's market
+each time they opened the timesheet. Eight people were sitting at a null market
+from this, and it is what put the "your record is missing a region" page in
+front of somebody who was fully set up. Since migration 0072 a field the
+directory does not carry leaves the stored value alone. The consequence worth
+knowing: the directory can no longer *clear* a department, title or market, only
+replace one. Clearing is done by hand.
+
+**The directory comes from People & Culture's sheet, and staffing does not.**
+"Employee List - CI" holds one row per person with an entity on every one, which
+is what makes it safe to apply wholesale. The OPS employees list is a staffing
+sheet -- one row per person *per team* -- so its entity column contradicts
+itself and must never be used for entity. Take team and dedication from OPS,
+everything else from CI. Note also that `ts_import_directory` deletes the team
+staffing of every person it names unless the same call carries their dedication
+rows, so a directory-only refresh goes straight to `ts_employee_directory`, not
+through that function.
 
 **To remove access**, disable the person's Google Workspace account — that is
 the single source of truth and it revokes access everywhere at once.
@@ -469,7 +491,9 @@ the project is not paused (free projects pause after ~a week of inactivity).
 **Dropdowns are empty.**
 Reference data did not load. Confirm `ts_clients` / `ts_services` have rows and
 that the person has a provisioned employee record — the read policies require
-one, and a directory row with an unreadable entity does not produce one.
+one. A directory row with an unreadable entity still produces one -- that
+stopped being a gate in migration 0072 -- so look for a missing directory row
+or `active = false` instead.
 
 **Export returns "Could not write to the Google Sheet".**
 Usually the spreadsheet is not shared with the service account. Share it as an
