@@ -129,10 +129,12 @@ for a, b in lines:
 
 # ================================================== Master data (the grain)
 ws = wb.create_sheet("Master data")
+# Vertical sits in column O deliberately: the report already reads this tab as
+# A1:O1000, so it arrives there without the artifact's source having to change.
 header(ws, ["Month","Person","Email","Pilot team","Function","Entity","Manager","Account",
             "Market","Hours","Draft hours","Amend hours","Days logged",
-            "In daily report"],
-       widths=[9,26,30,13,20,9,30,26,12,10,11,12,11,14])
+            "In daily report","Vertical"],
+       widths=[9,26,30,13,20,9,30,26,12,10,11,12,11,14,18])
 rows.sort(key=lambda r: (r["month"], r["name"], -r["h"]))
 for i, r in enumerate(rows, 2):
     p = person.get(r["email"], {})
@@ -143,16 +145,18 @@ for i, r in enumerate(rows, 2):
     put(ws, i,10, r["h"], fmt=H); put(ws, i,11, r["draft"], fmt=H)
     put(ws, i,12, r["amend"], fmt=H); put(ws, i,13, r["days"])
     put(ws, i,14, "Yes" if p.get("in_report") else "No")
+    put(ws, i,15, p.get("vertical") or "")
 last = len(rows) + 1
-ws.auto_filter.ref = "A1:N%d" % last
+ws.auto_filter.ref = "A1:O%d" % last
 MD = "'Master data'"
 
 # ============================================== Dedication vs plan (Menna)
 ws = wb.create_sheet("Dedication vs plan")
 header(ws, ["Person","Team","Function","Planned EG","Planned UAE","Planned KSA","Planned total",
             "Actual EG h","Actual UAE h","Actual KSA h","Attributable h","Unattributed h",
-            "Actual EG","Actual UAE","Actual KSA","Var EG (pts)","Var UAE (pts)","Needs a look"],
-       widths=[26,13,20,11,11,11,12,11,11,11,13,14,10,11,11,12,13,16])
+            "Actual EG","Actual UAE","Actual KSA","Var EG (pts)","Var UAE (pts)","Needs a look",
+            "Vertical"],
+       widths=[26,13,20,11,11,11,12,11,11,11,13,14,10,11,11,12,13,16,18])
 people = sorted(D["people"], key=lambda p: -float(who.get(p["email"], {}).get("h") or 0))
 for i, p in enumerate(people, 2):
     em, pl = p["email"], planned.get(p["email"], {})
@@ -172,6 +176,7 @@ for i, p in enumerate(people, 2):
     put(ws, i, 17, '=IF($G{0}=0,"",N{0}-E{0})'.format(i), fmt=P)
     put(ws, i, 18, '=IF($G{0}=0,"No plan on file",'
                    'IF(MAX(ABS(IF($G{0}=0,0,P{0})),ABS(IF($G{0}=0,0,Q{0})))>0.15,"Check",""))'.format(i))
+    put(ws, i, 19, p.get("vertical") or "")
 n = len(people) + 1
 put(ws, n+1, 1, "All people", BOLD, fill=FILLT)
 for col in ("H","I","J","K","L"):
@@ -182,7 +187,7 @@ for col, src in ((13,"H"),(14,"I"),(15,"J")):
 put(ws, n+3, 1, "Planned percentages come from the OPS employee list. Blank means that person has no "
                 "dedication on file. Actual percentages are of attributable hours only - the "
                 "unattributed column is excluded from them.", NOTE)
-ws.auto_filter.ref = "A1:R%d" % n
+ws.auto_filter.ref = "A1:S%d" % n
 
 # ================================================ By account (scope goes here)
 ws = wb.create_sheet("By account")
@@ -214,8 +219,8 @@ ws.auto_filter.ref = "A1:K%d" % (i-1)
 # ====================================================== Not logging (Zeyad)
 ws = wb.create_sheet("Not logging")
 header(ws, ["Person","Team","Function","Manager","Signed in","Days logged","Hours to date",
-            "Last logged","Days since","Status"],
-       widths=[26,13,20,30,10,12,13,12,11,22])
+            "Last logged","Days since","Status","Vertical"],
+       widths=[26,13,20,30,10,12,13,12,11,22,18])
 today = dt.date.fromisoformat(ASOF[:10])
 chase = []
 for p in D["people"]:
@@ -233,6 +238,7 @@ for i, (gap, p, w, lastd) in enumerate(chase, 2):
     put(ws, i,10, '=IF(E{0}="No","Never signed in",IF(I{0}="","Never logged",'
                   'IF(I{0}>13,"Chase - over two weeks",IF(I{0}>6,"Chase - over a week","Current"))))'
         .format(i))
+    put(ws, i,11, p.get("vertical") or "")
 put(ws, len(chase)+3, 1, "Sorted by how long since they last logged. Days since is counted from the "
                          "date above, not from today, so reopen this sheet for a fresh count.", NOTE)
 ws.auto_filter.ref = "A1:J%d" % (len(chase)+1)

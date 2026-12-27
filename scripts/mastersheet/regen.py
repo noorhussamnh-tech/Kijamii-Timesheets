@@ -177,6 +177,73 @@ if os.path.exists(ros_path):
 else:
     print("WARNING: no roster_live.json -- the roster is whatever org.json carries")
 
+# The team a person is staffed to, and the vertical that team belongs to.
+#
+# Noor's vocabulary, and the workbook should use it: a TEAM is AMCC KSA, AMCC
+# REG EG, Sports CTFC and the rest; a VERTICAL is one of Consumer Insights,
+# Media Buying, Sports, Entertainment or Production. The Team column used to
+# carry neither -- org.json labels the pilot's teams with their lead's name, so
+# it read "Ramy Kamel" and "Marina" next to "AMCC KSA", mixing a person with a
+# team in one column. The staffing data names the real team, so it is used.
+VERTICAL_OF = (
+    ("sports",            "Sports"),
+    ("entertainment",     "Entertainment"),
+    ("consumer insights", "Consumer Insights"),
+    ("mpb",               "Media Buying"),
+    ("media",             "Media Buying"),
+    ("production",        "Production"),
+    ("amcc",              "AMCC"),
+    ("g&a",               "G&A"),
+)
+
+
+def vertical_of(team):
+    """Which vertical a team belongs to, by the name it was given.
+
+    Every team the company has is named for its vertical and then its market --
+    "Sports CTA Ahli", "Consumer Insights KSA", "MPB EGY" -- so the vertical is
+    the part in front and no separate mapping has to be kept in step. AMCC is
+    not one of the five verticals; it is the agency's own account and creative
+    teams, and it is named so a reader can see which rows are not a vertical
+    rather than finding them blank.
+    """
+    t = (team or "").strip().lower()
+    for stem, name in VERTICAL_OF:
+        if t.startswith(stem):
+            return name
+    return None
+
+
+if ros_directory:
+    by_email = {(r.get("email") or "").strip().lower(): r
+                for r in (ros.get("people") or [])}
+    # Only a real team belongs in the Team column. Somebody with no staffing
+    # row keeps org.json's label, which is their lead's name -- and a person's
+    # name in a column headed Team is what made it unreadable in the first
+    # place, so it is cleared instead. Blank says "we do not know"; "Emad
+    # Mutter" says something false.
+    known = {q["team"] for q in (ros.get("planned") or []) if q.get("team")}
+    moved, cleared = 0, []
+    for r in old.get("people") or []:
+        src = by_email.get((r.get("email") or "").strip().lower())
+        team = (src or {}).get("pilot_team")
+        if team and r.get("pilot_team") != team:
+            r["pilot_team"] = team
+            moved += 1
+        label = (r.get("pilot_team") or "").strip()
+        if label and label not in known:
+            cleared.append("%s (%s)" % (label, r.get("name")))
+            r["pilot_team"] = ""
+        r["vertical"] = vertical_of(r.get("pilot_team"))
+    if moved:
+        print("teams: %d rows now name the team they are staffed to, not a lead"
+              % moved)
+    for c in sorted(set(cleared)):
+        print("team cleared, not a team and not staffed anywhere: %s" % c)
+    vc = collections.Counter(r.get("vertical") or "(none)"
+                             for r in (old.get("people") or []))
+    print("verticals: %s" % ", ".join("%s %d" % kv for kv in sorted(vc.items())))
+
 # One human, one name.
 #
 # The Manager column is typed by People & Culture against a person's legal
