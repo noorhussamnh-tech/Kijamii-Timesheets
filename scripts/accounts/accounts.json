@@ -4,7 +4,7 @@
       "name": "Arla",
       "market": "UAE",
       "kind": "account",
-      "hours": 516.5,
+      "hours": 590.5,
       "variants": [
         "ARLA",
         "Arla",
@@ -21,7 +21,7 @@
       "name": "Suez Canal Bank",
       "market": "EG",
       "kind": "account",
-      "hours": 241.0,
+      "hours": 245.0,
       "variants": [
         "Bank suez",
         "SCB",
@@ -43,24 +43,39 @@
         "puck"
       ]
     },
+    "aud": {
+      "name": "AUD",
+      "market": "UAE",
+      "kind": "account",
+      "hours": 185.5,
+      "variants": [
+        "AUD",
+        "Aud",
+        "aud"
+      ]
+    },
     "magrabi": {
       "name": "Magrabi",
       "market": "UAE",
       "kind": "account",
-      "hours": 143.0,
+      "hours": 170.5,
       "variants": [
         "MAGRABI",
+        "MAGRABI ICARE",
+        "MAGRABI NEW RETAINER",
         "Magrabi",
-        "magrabi"
+        "magrabi",
+        "magrabi icare"
       ]
     },
     "yeoodles": {
       "name": "Yoodles",
       "market": "EG",
       "kind": "account",
-      "hours": 134.5,
+      "hours": 167.5,
       "variants": [
         "Noodles",
+        "Yoodels",
         "Yoodles",
         "yeoodles",
         "yoodles"
@@ -78,11 +93,30 @@
         "himalaya"
       ]
     },
+    "americain tourister": {
+      "name": "American Tourister",
+      "market": "EG",
+      "kind": "account",
+      "hours": 90.5,
+      "variants": [
+        "AT",
+        "Americain Tourister",
+        "Americain tourister",
+        "American T",
+        "American Tourister",
+        "American tourister",
+        "American tourister (Pitch)",
+        "American tu",
+        "american touriste",
+        "american tourister",
+        "americsn tourister"
+      ]
+    },
     "dr beckman": {
       "name": "Dr Beckmann",
       "market": "UAE",
       "kind": "account",
-      "hours": 30.5,
+      "hours": 40.5,
       "variants": [
         "Dr Beckman",
         "Dr Beckmann",
@@ -102,9 +136,55 @@
       "name": "Doliprane",
       "market": "EG",
       "kind": "account",
+      "hours": 25.0,
+      "variants": [
+        "Doliprane",
+        "doliprane"
+      ]
+    },
+    "oxford": {
+      "name": "Oxford Brookes",
+      "market": "EG",
+      "kind": "account",
+      "hours": 25.0,
+      "variants": [
+        "OXFORD BROOKS",
+        "Oxford",
+        "Oxford (pitch)",
+        "Oxford Brookes"
+      ]
+    },
+    "bepanthen": {
+      "name": "Bepanthen",
+      "market": "KSA",
+      "kind": "account",
+      "hours": 21.25,
+      "variants": [
+        "Bepanthen"
+      ]
+    },
+    "midea": {
+      "name": "Midea",
+      "market": "EG",
+      "kind": "account",
+      "hours": 21.0,
+      "variants": [
+        "Midea",
+        "midea"
+      ]
+    },
+    "al arabia": {
+      "name": "Al Arabia",
+      "market": "EG",
+      "kind": "account",
       "hours": 19.0,
       "variants": [
-        "Doliprane"
+        "AL Arabia",
+        "Al Arabia",
+        "Alarabiya (Pitch)",
+        "Elarabiya (Pitch)",
+        "arabia",
+        "elarbia"
       ]
     },
     "changan": {
@@ -122,39 +202,74 @@
       "name": "Pledge",
       "market": "EG",
       "kind": "account",
-      "hours": 13.5,
+      "hours": 17.0,
       "variants": [
-        "Pledge"
+        "Pledge",
+        "pledge"
       ]
+    },
+    "gb corp": {
+      "name": "GB Corp",
+      "market": null,
+      "kind": "account",
+      "hours": 13.0,
+      "variants": [
+        "GB Corp",
+        "GB Corp (Pitch)",
+        "GB Corporate",
+        "GB Documentary",
+        "GB corp"
+      ],
+      "existing_client": "GB Corp"
     },
     "clear": {
       "name": "Clear",
       "market": "EG",
       "kind": "account",
-      "hours": 9.5,
+      "hours": 12.5,
       "variants": [
+        "Clear",
         "clear"
       ]
     },
-    "aud": {
-      "name": "AUD",
-      "market": "UAE",
+    "glade": {
+      "name": "Glade",
+      "market": null,
       "kind": "account",
-      "hours": 7.5,
+      "hours": 12.0,
       "variants": [
-        "AUD",
-        "aud"
+        "Glade",
+        "Glade (pitch)"
+      ],
+      "existing_client": "Glade"
+    },
+    "aast": {
+      "name": "AAST",
+      "market": "EG",
+      "kind": "account",
+      "hours": 10.0,
+      "variants": [
+        "AAST"
       ]
     },
-    "americain tourister": {
-      "name": "American Tourister",
-      "market": "EG",
+    "eui": {
+      "name": "EUI (Pitch)",
+      "market": null,
       "kind": "account",
       "hours": 7.0,
       "variants": [
-        "Americain Tourister",
-        "American Tourister",
-        "American tourister"
+        "EUI (Pitch)",
+        "EUI (pitch)"
+      ]
+    },
+    "pitches": {
+      "name": "Pitches",
+      "market": null,
+      "kind": "account",
+      "hours": 6.0,
+      "variants": [
+        "Pitch",
+        "Pitches"
       ]
     },
     "armani": {
@@ -164,6 +279,16 @@
       "hours": 4.25,
       "variants": [
         "Armani"
+      ]
+    },
+    "lansinoh": {
+      "name": "Lansinoh",
+      "market": "UAE",
+      "kind": "account",
+      "hours": 4.0,
+      "variants": [
+        "Lansinoh",
+        "Lansinouh"
       ]
     },
     "myf": {
@@ -177,25 +302,6 @@
       ],
       "existing_client": "MYF"
     },
-    "lansinoh": {
-      "name": "Lansinoh",
-      "market": "UAE",
-      "kind": "account",
-      "hours": 4.0,
-      "variants": [
-        "Lansinoh",
-        "Lansinouh"
-      ]
-    },
-    "kijamii": {
-      "name": "Kijamii",
-      "market": "EG",
-      "kind": "account",
-      "hours": 3.0,
-      "variants": [
-        "Kijamii"
-      ]
-    },
     "event award garnier": {
       "name": "Garnier",
       "market": "EG",
@@ -206,24 +312,24 @@
       ],
       "existing_client": "Garnier"
     },
-    "aast": {
-      "name": "AAST",
+    "kijamii": {
+      "name": "Kijamii",
       "market": "EG",
       "kind": "account",
       "hours": 3.0,
       "variants": [
-        "AAST"
+        "Kijamii"
       ]
     },
-    "al arabia": {
-      "name": "Al Arabia",
-      "market": "EG",
+    "google": {
+      "name": "Google",
+      "market": "UAE",
       "kind": "account",
       "hours": 3.0,
       "variants": [
-        "Al Arabia",
-        "elarbia"
-      ]
+        "Google"
+      ],
+      "existing_client": "Google"
     },
     "aub": {
       "name": "AUB",
@@ -232,6 +338,25 @@
       "hours": 2.5,
       "variants": [
         "AUB"
+      ]
+    },
+    "applies on all": {
+      "name": "Applies On All",
+      "market": null,
+      "kind": "account",
+      "hours": 2.5,
+      "variants": [
+        "all",
+        "applies on all"
+      ]
+    },
+    "dewa": {
+      "name": "DEWA",
+      "market": null,
+      "kind": "account",
+      "hours": 2.25,
+      "variants": [
+        "DEWA"
       ]
     },
     "loreal": {
@@ -243,40 +368,32 @@
         "Loreal"
       ]
     },
-    "midea": {
-      "name": "Midea",
+    "samsonite": {
+      "name": "Samsonite",
       "market": "EG",
       "kind": "account",
       "hours": 2.0,
       "variants": [
-        "Midea"
+        "Samsonite"
       ]
     },
-    "bepanthen": {
-      "name": "Bepanthen",
-      "market": "KSA",
+    "zen hr": {
+      "name": "Zen HR",
+      "market": "EG",
       "kind": "account",
-      "hours": 1.5,
+      "hours": 2.0,
       "variants": [
-        "Bepanthen"
+        "Zen HR",
+        "ZenHr"
       ]
     },
-    "zenhr": {
-      "name": "ZenHr",
+    "metlife": {
+      "name": "Metlife",
       "market": "EG",
       "kind": "account",
       "hours": 1.0,
       "variants": [
-        "ZenHr"
-      ]
-    },
-    "bayer": {
-      "name": "Bayer Pitch",
-      "market": "KSA",
-      "kind": "account",
-      "hours": 1.0,
-      "variants": [
-        "Bayer pitch"
+        "Metlife"
       ]
     },
     "baskin robbins": {
@@ -289,33 +406,24 @@
       ],
       "existing_client": "Baskin Robbins"
     },
-    "metlife": {
-      "name": "Metlife",
-      "market": "EG",
+    "bayer": {
+      "name": "Bayer Pitch",
+      "market": "KSA",
       "kind": "account",
       "hours": 1.0,
       "variants": [
-        "Metlife"
+        "Bayer pitch"
       ]
     },
-    "glade": {
-      "name": "Glade",
+    "burger king changan popeyes": {
+      "name": "Burger King",
       "market": null,
       "kind": "account",
       "hours": 1.0,
       "variants": [
-        "Glade"
+        "Burger king, changan, popeyes"
       ],
-      "existing_client": "Glade"
-    },
-    "e and": {
-      "name": "E&",
-      "market": "EG",
-      "kind": "account",
-      "hours": 0.5,
-      "variants": [
-        "E&"
-      ]
+      "existing_client": "Burger King"
     },
     "pwc": {
       "name": "Pwc",
@@ -325,16 +433,27 @@
       "variants": [
         "pwc"
       ]
+    },
+    "e and": {
+      "name": "E&",
+      "market": "EG",
+      "kind": "account",
+      "hours": 0.5,
+      "variants": [
+        "E&"
+      ]
     }
   },
   "internal": {
     "name": "Internal / non-client",
-    "hours": 31.5,
+    "hours": 45.0,
     "variants": [
       "AUC Visit",
+      "All Hands",
       "All hands",
       "All hands meeting",
       "Handover",
+      "Interna1",
       "Internal",
       "Internal meeting",
       "Internal studio",
@@ -352,7 +471,8 @@
       "induction meeting",
       "induction session",
       "internal meeting",
-      "internal studio"
+      "internal studio",
+      "kijamii all hands"
     ]
   },
   "shared_rows": [
@@ -361,11 +481,11 @@
       "hours": 5.0
     },
     {
-      "typed": "AT & AAST",
+      "typed": "Arla/Puck",
       "hours": 1.0
     },
     {
-      "typed": "Arla/Puck",
+      "typed": "AT & AAST",
       "hours": 1.0
     }
   ],

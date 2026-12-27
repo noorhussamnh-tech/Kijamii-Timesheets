@@ -38,9 +38,25 @@ ALIASES = {
     "bank suez": "suez canal bank",
     "elarbia": "al arabia",
     "at": "american tourister",
+    "american t": "american tourister",
+    "american tu": "american tourister",
     "myf kijami": "myf",
     # Noor: Noodles was a typo of Yoodles.
     "noodles": "yoodles",
+    # And Yoodels is the same two letters the other way round.
+    "yoodels": "yoodles",
+    # GB arrived five ways in one month -- "GB corp", "GB Corp", "GB Corporate",
+    # "GB Corp (Pitch)" and "GB Documentary". No string comparison joins the
+    # last two to the first three, and thirteen hours on five lines reads as
+    # five small clients rather than one real one. Noor: pick one and keep it.
+    "gb corporate": "gb corp",
+    "gb documentary": "gb corp",
+    # Elarabiya, Al Arabia and a bare "Arabia" are one account.
+    "arabia": "al arabia",
+    # Not clients, but each arrived under two spellings, and one line of
+    # unattributable time reads better than two halves of one.
+    "all": "applies on all",
+    "pitch": "pitches",
 }
 
 # Words that carry no identity. "Arla Pitch" and "Arla" are the same client, and
@@ -50,7 +66,7 @@ NOISE = {"pitch", "foods", "food", "foos", "post", "wellness", "group", "the"}
 # Time that is real work but belongs to no client. It needs its own bucket, not
 # an account: billing a flight to Arla would be worse than not knowing.
 INTERNAL = re.compile(
-    r"\b(all hands|team meetings?|internal|studio weekly|induction|interviews?|"
+    r"\b(all hands|team meetings?|interna[l1]|studio weekly|induction|interviews?|"
     r"handover|introduction|networking|flight|visit|meeting with|"
     r"\w+/\w+ meeting|and myself meeting)\b|^(meetings?|sports)$|"
     r"^(mahira|omar|marina)/", re.I)
