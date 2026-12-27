@@ -46,6 +46,37 @@ rather than a side effect of closing a reporting gap. `regen.py` prints a
 and fails the build if not. That is the check that was missing: the refresh
 happily wrote a workbook whose "All people" row was 30.50 hours short.
 
+## One human, one name
+
+The Manager column is typed by People & Culture against a person's legal name;
+the Person column is the name the timesheet shows. So the same colleague
+appears twice over -- "Ramy Kamel Mohamed Taher Omar" manages eight people and
+"Ramy Kamel Omar" logs the hours. Two managers also arrived under two spellings
+of their own legal name, which made one manager with two reports look like two
+managers with one each. Forty-three manager strings stood for thirty-nine
+people.
+
+`names.py` resolves a typed name against the roster. These are transliterations
+from Arabic, where one name has several defensible spellings -- Abd Elwahab and
+Abdelwahab, Hussein and Hussien, Mohamed and Mohammed -- so it normalises the
+transliteration before comparing, and compares by tokens as well as by whole
+strings, because the middle of a full name is so often dropped.
+
+It refuses to guess: a match must clear a threshold, beat the runner-up by a
+margin, and agree on the first name. That is what keeps Sara Ibrahim and Sarah
+Ghaleb, the two Rahmas, and Marina Youssef and Marina Wagih apart. Anything it
+cannot settle keeps the name People & Culture typed and is printed, so a real
+gap is visible rather than filed under whoever it resembles.
+
+Two managers stay as typed because they are not on the roster at all. Both are
+leavers. That is the correct answer, not a bug.
+
+The one inconsistency still in the workbook is the **Team** column, which mixes
+pilot labels named after a lead ("Ramy Kamel", "Marina", "Nadia") with real
+team names ("AMCC KSA", "AMCC REG UAE"). Those pilot labels come from
+`org.json` and are curated, so they are left alone; unifying them is a decision
+about what that column is for, not a spelling fix.
+
 ## "Report entries" is for the artifact, and nothing else
 
 The weekly report read its "Timesheet entries" source straight out of Entries.
