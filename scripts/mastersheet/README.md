@@ -6,17 +6,74 @@ One Google Sheet, eight tabs, built from one data cut.
     python3 extract_payload.py <spill file> > rows_live.json
     # 2. and entries.sql the same way -- a SECOND query, at entry grain
     python3 extract_payload.py <spill file> > entries_live.json
-    # 3. fold the typed account names in, keep the org data
+    # 3. and roster.sql -- a THIRD, the roster from the database
+    python3 extract_payload.py <spill file> > roster_live.json
+    # 4. fold the typed account names in, keep the org data
     python3 regen.py
-    # 4. the six original tabs, then the two account tabs
+    # 5. the six original tabs, then the account and report tabs
     python3 build_master.py
     python3 add_entries_tab.py
-    # 5. upload as a TEMP sheet; Drive converts .xlsx to a Google Sheet
-    # 6. copy each tab into the live sheet, server-side, then trash the temp
+    # 6. upload as a TEMP sheet; Drive converts .xlsx to a Google Sheet
+    # 7. copy each tab into the live sheet, server-side, then trash the temp
 
 Step 2 is easy to miss and `add_entries_tab.py` is the only thing that reads
-its output, so the build gets five tabs in and then stops. There are two
+its output, so the build gets five tabs in and then stops. There are three
 queries, not one.
+
+## Anybody who logged an hour is on the roster
+
+"Dedication vs plan" and "Not logging" are built from the roster lists, not
+from the hours. Until 27 December those lists came only from the committed
+`org.json`, a snapshot of the OPS employee list taken by hand -- so somebody
+who joined after that snapshot was absent from both tabs while their hours sat
+in Entries, Master data, Account x person and By account. The "All people" row
+did not match the database and nobody reading those two tabs could see them at
+all. That morning it was Maryem Tamer, Noureldine Turky, Muhammed Magdi and
+Maya Galal: 30.50 hours, invisible on the two tabs the GM and the COO read.
+
+`roster.sql` asks the database who everybody is, and `regen.py` adds anyone
+with hours who is not already in `org.json`. org.json still wins wherever it
+carries a value -- its team labels and reporting lines are curated -- and the
+database only fills what is missing.
+
+Only people **with hours** are added. The database says around 139 people are
+expected to log; `org.json` carries the 27 of the pilot. Pulling in all of them
+would quietly turn the chase list into a company-wide one, which is Noor's call
+rather than a side effect of closing a reporting gap. `regen.py` prints a
+`note:` line counting the difference so the gap stays visible.
+
+`regen.py` now also asserts that every email with hours appears on the roster,
+and fails the build if not. That is the check that was missing: the refresh
+happily wrote a workbook whose "All people" row was 30.50 hours short.
+
+## "Report entries" is for the artifact, and nothing else
+
+The weekly report read its "Timesheet entries" source straight out of Entries.
+On 27 December that stopped loading: the tab had reached 2,906 rows and the
+fetch came back at 483 KB, past what the platform hands to a page, so none of
+it arrived and the volume-over-time chart went blank. Master data, at 64 KB,
+still loaded -- which puts the limit between the two. Repeating the call does
+not help; the input has to get smaller.
+
+So `add_entries_tab.py` writes a ninth tab cut to what the report's own code
+reads. Of the thirteen columns on Entries it touches seven -- Date, Month,
+Person, Market, Status, Hours and "Account came from" -- and every calculation
+that reads the source is a recent-window one, so the tab carries 45 days.
+982 rows, about 83 KB.
+
+Entries itself is untouched: every row, every column, still what people pivot,
+and the cover's Excel export still carries the lot.
+
+Two things to know if you change it. The column names must stay identical to
+Entries, because the report addresses them by name and reads this tab with no
+edit to its page. And the month filter on the report is built from Master data,
+which carries every month -- so picking a month older than the window leaves
+the four entries-based sections empty while the rest still show figures. Those
+four are all recency views (fourteen days, this week against last, days since
+last logged, the latest month's quality split), so the window has to cover a
+fortnight that straddles the turn of a month; 45 days does, with room spare.
+The build asserts the slice stays under 200 KB and tells you to shorten
+`WINDOW_DAYS` if it ever does not.
 
 ## Noor is not in the report
 

@@ -9,7 +9,7 @@ the slicing is left to whoever opens it.
 Date, week and month are all present as their own columns so grouping by any of
 them needs no formula.
 """
-import json, sys, datetime as dt
+import json, sys, collections, datetime as dt
 sys.path.insert(0, "/home/user/Kijamii-Timesheets/scripts/accounts")
 import canon
 from openpyxl import load_workbook
@@ -77,7 +77,7 @@ ws.auto_filter.ref = "A1:%s%d" % (get_column_letter(len(cols)), len(rows) + 1)
 ws.freeze_panes = "A2"
 
 order = ["Read me", "Entries", "Master data", "Dedication vs plan",
-         "By account", "Not logging", "Data quality"]
+         "By account", "Not logging", "Data quality", "Recent entries"]
 wb._sheets = [wb[n] for n in order if n in wb.sheetnames] + \
              [s for s in wb._sheets if s.title not in order]
 wb.save("Kijamii timesheet mastersheet.xlsx")
@@ -151,7 +151,7 @@ ws.cell(row=i + 1, column=1,
     Font(name="Arial", size=9, color="595959")
 
 order = ["Read me", "Entries", "Account x person", "Master data",
-         "Dedication vs plan", "By account", "Not logging", "Data quality"]
+         "Dedication vs plan", "By account", "Not logging", "Data quality", "Report entries"]
 wb._sheets = [wb[n] for n in order if n in wb.sheetnames] + \
              [s for s in wb._sheets if s.title not in order]
 wb.save("Kijamii timesheet mastersheet.xlsx")
@@ -161,3 +161,100 @@ print("Account x person: %d rows, %d accounts, %d people"
 chk = sum(v for (mo, a, p), v in cell.items() if mo == "All months")
 print("matrix hours: %.2f" % chk)
 assert abs(chk - sum(float(r["h"]) for r in rows)) < 0.005, "matrix lost hours"
+
+# =================================================== Report entries (artifact)
+# The slice the weekly report artifact reads, and nothing more.
+#
+# The report used to read its "Timesheet entries" source straight out of
+# Entries. On 27 December that source stopped loading: the tab had grown to
+# 2,906 rows and the fetch came back at 483 KB, which is past what the platform
+# hands to a page -- so none of it arrived and the volume-over-time chart went
+# blank. That is the opposite of the point: hours were being logged and the
+# report had stopped showing them. Master data, at 64 KB, still loaded, which is
+# what put the limit between the two.
+#
+# Repeating the call does not help; the input has to get smaller. Two cuts, both
+# chosen against what the report's own code reads:
+#
+#   Columns. Of the thirteen on Entries the report touches seven -- Date, Month,
+#   Person, Market, Status, Hours and "Account came from". Account, Email, Week
+#   starting, Project type, Work type and As typed are read only off Master data
+#   or not at all, so they are not carried here. Rows then fold together
+#   wherever the seven match, 2,906 to 982.
+#
+#   Days. Every calculation that reads this source is a recent-window one: the
+#   pulse chart draws fourteen days, "this week against last" fourteen, the
+#   chase list wants the latest date, the quality split the latest month.
+#   Forty-five days covers all of that with room to spare, including the awkward
+#   case of a week that straddles the turn of a month, and keeps the payload
+#   flat as the timesheet grows instead of creeping back over the limit.
+#
+# That lands at 81 KB against the 64 KB that is known to load. The column names
+# match Entries exactly, so the report reads this with no change to its page.
+# Entries itself keeps every row and every column -- it is what people pivot,
+# and the cover's Excel export still carries the lot.
+wb = load_workbook("Kijamii timesheet mastersheet.xlsx")
+if "Report entries" in wb.sheetnames:
+    del wb["Report entries"]
+ws = wb.create_sheet("Report entries")
+
+WINDOW_DAYS = 45
+BUDGET_KB = 200          # the fetch that failed was 483 KB; Master data loads at 64
+
+rcols = [("Date", 11), ("Month", 9), ("Person", 24), ("Market", 9),
+         ("Status", 11), ("Hours", 9), ("Account came from", 17)]
+for i, (name, width) in enumerate(rcols, 1):
+    ws.column_dimensions[get_column_letter(i)].width = width
+    c = ws.cell(row=1, column=i, value=name)
+    c.font, c.fill = HEAD, FILLH
+    c.alignment = Alignment(horizontal="left")
+
+latest = max(dt.date.fromisoformat(r["d"]) for r in rows) if rows else dt.date.today()
+cutoff = latest - dt.timedelta(days=WINDOW_DAYS - 1)
+fold = collections.OrderedDict()
+for r in rows:
+    d = dt.date.fromisoformat(r["d"])
+    if d < cutoff:
+        continue
+    acct, mkt, src = resolve(r["c"], r.get("o"), r.get("mk"))
+    key = (r["d"], r["p"], mkt or "Unattributed", r.get("st") or "", src)
+    fold[key] = fold.get(key, 0.0) + float(r["h"])
+
+rtotal = 0.0
+for i, (key, h) in enumerate(fold.items(), 2):
+    day, who, mkt, status, src = key
+    rtotal += h
+    vals = [dt.date.fromisoformat(day), day[:7], who, mkt, status, round(h, 2), src]
+    for col, v in enumerate(vals, 1):
+        c = ws.cell(row=i, column=col, value=v)
+        c.font = INK
+        if col == 1:
+            c.number_format = "yyyy-mm-dd"
+        elif col == 6:
+            c.number_format = "0.00"
+
+ws.auto_filter.ref = "A1:%s%d" % (get_column_letter(len(rcols)), len(fold) + 1)
+ws.freeze_panes = "A2"
+
+# Roughly what the connector will hand back, so the build says so rather than
+# the chart going quietly blank again.
+est = len(json.dumps({"range": "Report entries!A1:G2000",
+                      "values": [[str(c) for c in (
+                          k[0], k[0][:7], k[1], k[2], k[3], round(v, 2), k[4])]
+                          for k, v in fold.items()]})) / 1024.0
+print("Report entries: %d rows, %.2f hours, %s to %s, ~%.0f KB"
+      % (len(fold), rtotal, cutoff, latest, est))
+assert len(fold) <= 2000, (
+    "Report entries is %d rows; the artifact's source range reads A1:G2000. "
+    "Shorten WINDOW_DAYS or widen the range in datasets/entries." % len(fold))
+assert est <= BUDGET_KB, (
+    "Report entries is ~%.0f KB, over the %d KB budget -- the report's source "
+    "will stop loading. Shorten WINDOW_DAYS." % (est, BUDGET_KB))
+
+order = ["Read me", "Entries", "Account x person", "Master data",
+         "Dedication vs plan", "By account", "Not logging", "Data quality",
+         "Report entries"]
+wb._sheets = [wb[n] for n in order if n in wb.sheetnames] + \
+             [s for s in wb._sheets if s.title not in order]
+wb.save("Kijamii timesheet mastersheet.xlsx")
+print("tabs: %s" % " | ".join(wb.sheetnames))

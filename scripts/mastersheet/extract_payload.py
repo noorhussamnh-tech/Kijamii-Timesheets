@@ -18,5 +18,14 @@ if not m:
 rows = json.loads(json.loads(m.group(1))[0]["payload"])
 json.dump(rows, sys.stdout, indent=0)
 print("", file=sys.stderr)
-print("%d rows, %.2f hours" % (len(rows), sum(float(r["h"]) for r in rows)),
-      file=sys.stderr)
+
+# payload.sql and entries.sql return an array of rows; roster.sql returns an
+# object of named lists. Report whichever shape came back, so a run that pulls
+# the wrong query is obvious from the line on stderr rather than from a
+# traceback three steps later.
+if isinstance(rows, dict):
+    print(", ".join("%s: %d" % (k, len(v)) for k, v in rows.items()
+                    if isinstance(v, list)), file=sys.stderr)
+else:
+    print("%d rows, %.2f hours" % (len(rows), sum(float(r["h"]) for r in rows)),
+          file=sys.stderr)

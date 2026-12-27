@@ -60,6 +60,7 @@ live = visible(json.load(open("rows_live.json")))
 # attempt. The durable org data is committed as org.json; fall back to it.
 old = json.load(open("data.json" if os.path.exists("data.json") else "org.json"))
 
+
 def fill(acct, market):
     """One account's market: the entry's own if it has one, else Noor's."""
     return market or MARKET_OF.get((acct or "").strip().lower())
@@ -108,6 +109,69 @@ for r in live:
 
 rows = list(agg.values())
 old["rows"] = rows
+
+# Anybody who logged an hour is on the roster, whatever org.json says.
+#
+# "Dedication vs plan" and "Not logging" are built from the roster lists, not
+# from the hours, so until now somebody missing from org.json was missing from
+# both tabs -- while their hours sat in Entries, Master data, Account x person
+# and By account. The "All people" row therefore did not match the database and
+# nobody reading those two tabs could see them at all. On 27 December that was
+# Maryem Tamer, Noureldine Turky, Muhammed Magdi and Maya Galal: 30.50 hours,
+# invisible on the two tabs the GM and the COO actually read.
+#
+# org.json is a snapshot of the OPS list taken by hand, so it ages the moment
+# somebody joins. The timesheet already knows who everybody is, so roster.sql
+# asks it -- and anyone with hours who is not in org.json is added here.
+#
+# Deliberately only those with hours. The database says 139 people are expected
+# to log; org.json carries the 27 of the pilot. Pulling in all 139 would quietly
+# turn the chase list into a company-wide one, which is Noor's call to make and
+# not a side effect of fixing a reporting gap. Logging an hour, though, is
+# unambiguous: those hours are already in the workbook, so the person behind
+# them belongs on it too.
+ros_path = "roster_live.json"
+if os.path.exists(ros_path):
+    ros = json.load(open(ros_path))
+    by_email = lambda rs: {(r.get("email") or "").strip().lower(): r for r in visible(rs or [])}
+    ros_people, ros_who = by_email(ros.get("people")), by_email(ros.get("who"))
+    ros_planned = collections.defaultdict(list)
+    for q in visible(ros.get("planned") or []):
+        ros_planned[(q.get("email") or "").strip().lower()].append(q)
+
+    has_hours  = {r["email"].strip().lower() for r in rows}
+    have_people = {(r.get("email") or "").strip().lower() for r in (old.get("people") or [])}
+    have_who    = {(r.get("email") or "").strip().lower() for r in (old.get("who") or [])}
+    have_plan   = {(q.get("email") or "").strip().lower() for q in (old.get("planned") or [])}
+
+    # Blanks in a row org.json does carry: a joiner half-entered by hand still
+    # gets their function, manager and team from the database.
+    for r in old.get("people") or []:
+        src = ros_people.get((r.get("email") or "").strip().lower())
+        if src:
+            for k in ("manager", "function", "sub_unit", "entity", "pilot_team"):
+                if not (r.get(k) or "").strip() and (src.get(k) or "").strip():
+                    r[k] = src[k]
+
+    added = sorted(has_hours & set(ros_people) - have_people)
+    old.setdefault("people", []).extend(ros_people[em] for em in added)
+    old.setdefault("who", []).extend(
+        ros_who[em] for em in added if em in ros_who and em not in have_who)
+    # Never mix the two sources for one person: that would double-count a plan.
+    for em in added:
+        if em not in have_plan:
+            old.setdefault("planned", []).extend(ros_planned.get(em, []))
+    if added:
+        print("roster: added %d with hours but no roster row (%s)"
+              % (len(added), ", ".join(added)))
+    # Not an error, but it is the gap between who is expected to log and who
+    # the report chases, and it only grows.
+    unchased = sorted(set(ros_people) - have_people - set(added))
+    if unchased:
+        print("note: %d people log timesheets but are not on the report's roster "
+              "and have no hours, so they are not chased" % len(unchased))
+else:
+    print("WARNING: no roster_live.json -- the roster is whatever org.json carries")
 
 # Days logged, hours to date and last-logged date, recomputed from the live
 # entries rather than carried over.
@@ -168,3 +232,16 @@ print("who rows whose hours disagree with the month rows: %d" % stale)
 assert not any((r.get("email") or "").strip().lower() in HIDDEN
                for key in ("rows", "people", "planned", "who")
                for r in (old.get(key) or [])), "a hidden person reached data.json"
+
+# Everyone with hours is on the roster.
+#
+# This is the check that was missing: the refresh happily wrote a workbook
+# whose "All people" row was 30.50 hours short of the database, and the gap was
+# only noticed because the verification step added it up by hand afterwards.
+# Hours that reach the sheet but not the roster mean a person nobody can see,
+# so fail the build rather than publish a report that under-reports them.
+roster_emails = {(r.get("email") or "").strip().lower() for r in (old.get("people") or [])}
+missing = sorted({r["email"].strip().lower() for r in rows} - roster_emails)
+assert not missing, (
+    "these people have hours but are on no roster list, so they would be "
+    "invisible on Dedication vs plan and Not logging: %s" % ", ".join(missing))
