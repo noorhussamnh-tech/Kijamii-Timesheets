@@ -55,6 +55,21 @@ select json_build_object(
        and coalesce(et.dedication_pct, 0) > 0
        and lower(e.email) <> 'noor.hussam@kijamii.com'
   ),
+  -- Everybody active, with both the name they are displayed under and the
+  -- legal name People & Culture write. The Manager column is free text typed
+  -- against the legal name, so resolving it needs both spellings, and it names
+  -- people who do not log timesheets themselves -- the CEO, the CFO, the
+  -- director of People & Culture -- so this is not limited to loggers.
+  'directory', (
+    select coalesce(json_agg(json_build_object(
+             'email',   lower(e.email),
+             'display', coalesce(e.full_name, e.email),
+             'legal',   d.full_name
+           ) order by lower(e.email)), '[]'::json)
+      from ts_employees e
+      left join ts_employee_directory d on d.email = lower(e.email)
+     where e.active
+  ),
   'who', (
     -- Hours, days and last-logged are recomputed by regen.py from the live
     -- entries. Only `signed_in` genuinely belongs here: it cannot be inferred

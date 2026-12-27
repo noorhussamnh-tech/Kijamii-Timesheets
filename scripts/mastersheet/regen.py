@@ -7,6 +7,8 @@ Only the hours are replaced, from one live query, so every tab in the workbook
 shares a single data cut.
 """
 import json, os, sys, collections
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import names
 sys.path.insert(0, "/home/user/Kijamii-Timesheets/scripts/accounts")
 import canon
 
@@ -131,8 +133,10 @@ old["rows"] = rows
 # unambiguous: those hours are already in the workbook, so the person behind
 # them belongs on it too.
 ros_path = "roster_live.json"
+ros_directory = []
 if os.path.exists(ros_path):
     ros = json.load(open(ros_path))
+    ros_directory = ros.get("directory") or []
     by_email = lambda rs: {(r.get("email") or "").strip().lower(): r for r in visible(rs or [])}
     ros_people, ros_who = by_email(ros.get("people")), by_email(ros.get("who"))
     ros_planned = collections.defaultdict(list)
@@ -172,6 +176,47 @@ if os.path.exists(ros_path):
               "and have no hours, so they are not chased" % len(unchased))
 else:
     print("WARNING: no roster_live.json -- the roster is whatever org.json carries")
+
+# One human, one name.
+#
+# The Manager column is typed by People & Culture against a person's legal
+# name; the Person column is the name the timesheet shows. So Ramy Kamel
+# manages eight people as "Ramy Kamel Mohamed Taher Omar" and logs his own
+# hours as "Ramy Kamel Omar", and a reader has to know they are the same man.
+# Worse, one manager arrives under two spellings of their own legal name --
+# Menna Essam as both "Mennatallah Ahmed Essamaldin Alsayed Elmahalawy" and
+# "MennaT-Allah Ahmed Essam El-Din Elsayed Elmahllawy", Shahira twice over
+# differing only in a capital letter -- so counting managers counts wrong.
+# Forty-three strings stood for thirty-nine people.
+#
+# names.resolve matches a typed name to somebody on the roster and refuses
+# when it cannot be sure, so a leaver nobody recognises keeps the name P&C
+# typed rather than being filed under whoever they resemble most.
+if ros_directory:
+    pool = {}
+    for d in ros_directory:
+        if d.get("display"):
+            pool[d["display"]] = d["email"]
+        if d.get("legal"):
+            pool[d["legal"]] = d["email"]
+    shown = {d["email"]: d["display"] for d in ros_directory if d.get("display")}
+    renamed, unknown = {}, {}
+    for r in old.get("people") or []:
+        typed = (r.get("manager") or "").strip()
+        if not typed:
+            continue
+        key = names.resolve(typed, pool)
+        if key and shown.get(key):
+            if shown[key] != typed:
+                renamed[typed] = shown[key]
+            r["manager"] = shown[key]
+        else:
+            unknown[typed] = unknown.get(typed, 0) + 1
+    if renamed:
+        print("managers: %d spellings folded onto the name each person is "
+              "shown under" % len(renamed))
+    for typed, n in sorted(unknown.items()):
+        print("manager not on the roster, left as typed: %s" % typed)
 
 # Days logged, hours to date and last-logged date, recomputed from the live
 # entries rather than carried over.
