@@ -4,7 +4,7 @@
       "name": "Arla",
       "market": "UAE",
       "kind": "account",
-      "hours": 590.5,
+      "hours": 794.75,
       "variants": [
         "ARLA",
         "Arla",
@@ -14,7 +14,10 @@
         "Arla Pitch",
         "Arla foods",
         "Arla foos",
-        "arla"
+        "PUCK",
+        "Puck",
+        "arla",
+        "puck"
       ]
     },
     "suez canal bank": {
@@ -30,17 +33,6 @@
         "bank suez",
         "scb",
         "scbank"
-      ]
-    },
-    "puck": {
-      "name": "Puck",
-      "market": "UAE",
-      "kind": "account",
-      "hours": 204.25,
-      "variants": [
-        "PUCK",
-        "Puck",
-        "puck"
       ]
     },
     "aud": {

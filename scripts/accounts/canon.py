@@ -37,6 +37,9 @@ ALIASES = {
     "scb": "suez canal bank", "scbank": "suez canal bank",
     "bank suez": "suez canal bank",
     "elarbia": "al arabia",
+    # Noor: "Puck = Arla". Puck is an Arla brand, and the agency books it as
+    # one account, so its hours belong on Arla's line rather than beside it.
+    "puck": "arla",
     "at": "american tourister",
     "american t": "american tourister",
     "american tu": "american tourister",
