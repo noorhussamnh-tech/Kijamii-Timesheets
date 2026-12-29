@@ -126,12 +126,42 @@ export const KSA_CONFIG: TimesheetConfig = {
   fields: sharedFields,
 };
 
+/**
+ * Monday to Friday, for the people who work the Western week.
+ *
+ * The other two configurations run Sunday to Thursday, which is the week in
+ * Egypt, the Emirates and Saudi, and until this existed there was no way to
+ * say somebody worked the other one: their Friday read as outside the working
+ * week and their Sunday as a day they had failed to log.
+ *
+ * It is deliberately NOT derivable from a market. Two colleagues in the same
+ * market can work different weeks, so this is set per person and
+ * `ts_apply_directory` leaves it alone once it has been chosen.
+ */
+export const MON_FRI_CONFIG: TimesheetConfig = {
+  id: "MON_FRI",
+  label: "Monday to Friday Timesheet",
+  expectedWeeklyHours: 40,
+  hoursStep: 0.25,
+  maxHoursPerDay: 16,
+  // Monday to Friday.
+  workDays: [1, 2, 3, 4, 5],
+  fields: sharedFields,
+};
+
 export const CONFIGS: Record<TimesheetConfigId, TimesheetConfig> = {
   EG_UAE: EG_UAE_CONFIG,
   KSA: KSA_CONFIG,
+  MON_FRI: MON_FRI_CONFIG,
 };
 
-/** The configuration a market maps to. Mirrors `ts_apply_directory`. */
+/**
+ * The configuration a market maps to. Mirrors `ts_apply_directory`.
+ *
+ * MON_FRI is not reachable from here on purpose: a market cannot imply it.
+ * Somebody on the Western week carries it on their own record, and
+ * `configById` is what reads it back.
+ */
 export function configForMarket(market: Market | null): TimesheetConfig {
   return market === "KSA" ? KSA_CONFIG : EG_UAE_CONFIG;
 }

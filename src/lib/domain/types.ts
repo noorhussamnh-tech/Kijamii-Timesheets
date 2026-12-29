@@ -11,7 +11,7 @@
  * column that only invites the wrong question.
  */
 export type Market = "EG" | "UAE" | "KSA";
-export type TimesheetConfigId = "EG_UAE" | "KSA";
+export type TimesheetConfigId = "EG_UAE" | "KSA" | "MON_FRI";
 export type EmployeeRole = "employee" | "admin";
 /** `returned` and `approved` exist in the schema but are not used in v1. */
 export type SubmissionStatus = "draft" | "submitted" | "returned" | "approved";

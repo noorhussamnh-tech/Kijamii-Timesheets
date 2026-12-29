@@ -356,17 +356,38 @@ entries rather than guessed.
 
 ---
 
-## 10. How EG_UAE and KSA configurations are maintained
+## 10. How the timesheet configurations are maintained
 
-Both configurations live in `src/lib/domain/config.ts`. They currently share an
-identical field list; `KSA_CONFIG` exists as a separate object so its columns,
-hour rules or working week can diverge without touching Egypt and UAE.
+All three live in `src/lib/domain/config.ts`. They currently share an identical
+field list; `KSA_CONFIG` exists as a separate object so its columns, hour rules
+or working week can diverge without touching Egypt and UAE.
 
 **Which configuration someone gets** is decided by their **primary market**:
 `KSA` → `KSA_CONFIG`, everything else → `EG_UAE_CONFIG`. This follows from the
 employing entity in the directory, is applied by `ts_apply_directory`, and is
 mirrored in TypeScript by `configForMarket`. Everybody sees every market's
 clients but follows their own entity's configuration.
+
+**`MON_FRI_CONFIG` is the exception, and it is set per person.** EG_UAE and KSA
+both run Sunday to Thursday, which is the week in all three markets. Some people
+work the Western week; before this existed there was no way to say so, and their
+Friday read as outside the working week while their Sunday read as a day they
+had failed to log.
+
+A market cannot imply it -- two colleagues in the same market can work different
+weeks -- so `configForMarket` never returns it and it is written onto the
+person's own record:
+
+```sql
+update ts_employees set timesheet_configuration = 'MON_FRI'
+ where email = 'someone@kijamii.com';
+```
+
+`ts_apply_directory` runs on every page load and used to recompute the
+configuration from the market each time, which would have reverted that at the
+person's next sign-in. Since migration 0074 it leaves `MON_FRI` alone and still
+decides for everybody else. If you add a fourth configuration that a market
+cannot imply, add it to that `case` too, or it will quietly reset.
 
 To give KSA a different field, edit `KSA_CONFIG.fields` only:
 

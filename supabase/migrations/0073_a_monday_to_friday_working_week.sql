@@ -1,0 +1,11 @@
+-- A Monday-to-Friday working week.
+--
+-- Both existing configurations run Sunday to Thursday, which is the week in
+-- Egypt, the Emirates and Saudi. Some people work the Western week instead --
+-- Noor named Hana Amgad and Mohamed Onsy -- and until now there was no way to
+-- say so: their Friday read as outside the working week and their Sunday as a
+-- day they had failed to log.
+--
+-- It is its own migration because a new enum value cannot be used in the same
+-- transaction that adds it.
+alter type ts_config add value if not exists 'MON_FRI';

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { EG_UAE_CONFIG, KSA_CONFIG, configById, configForMarket } from "./config";
+import {
+  EG_UAE_CONFIG,
+  KSA_CONFIG,
+  MON_FRI_CONFIG,
+  configById,
+  configForMarket,
+} from "./config";
 import { calculateTotals, fillLevel, fillPercent, formatHours } from "./totals";
 import type { TimesheetEntry } from "./types";
 
@@ -118,8 +124,40 @@ describe("configuration selection", () => {
     expect(configById(null).id).toBe("EG_UAE");
   });
 
-  it("exposes no job field, since Kijamii has no job-numbering system", () => {
+  it("gives the Monday-to-Friday week Monday to Friday", () => {
+    expect(configById("MON_FRI")).toBe(MON_FRI_CONFIG);
+    expect(MON_FRI_CONFIG.workDays).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("counts Friday as a working day and Sunday as not, only on that week", () => {
+    // The whole point of the configuration: the two Sunday-to-Thursday weeks
+    // say the opposite, and before this existed somebody on the Western week
+    // had their Friday marked as outside their week and their Sunday as a day
+    // they had failed to log.
+    expect(MON_FRI_CONFIG.workDays).toContain(5);
+    expect(MON_FRI_CONFIG.workDays).not.toContain(0);
     for (const config of [EG_UAE_CONFIG, KSA_CONFIG]) {
+      expect(config.workDays).toContain(0);
+      expect(config.workDays).not.toContain(5);
+    }
+  });
+
+  it("is never reached from a market, because a market cannot imply it", () => {
+    // Two colleagues in the same market can work different weeks, so this is
+    // set per person. If a market ever returned it, the directory would start
+    // handing it to people who do not work that week.
+    for (const market of ["EG", "UAE", "KSA", null] as const) {
+      expect(configForMarket(market).id).not.toBe("MON_FRI");
+    }
+  });
+
+  it("still asks for five days a week", () => {
+    expect(MON_FRI_CONFIG.workDays).toHaveLength(5);
+    expect(MON_FRI_CONFIG.expectedWeeklyHours).toBe(40);
+  });
+
+  it("exposes no job field, since Kijamii has no job-numbering system", () => {
+    for (const config of [EG_UAE_CONFIG, KSA_CONFIG, MON_FRI_CONFIG]) {
       const keys = config.fields.map((f) => f.key);
       expect(keys).not.toContain("jobId");
       expect(keys).not.toContain("jobNumber");
