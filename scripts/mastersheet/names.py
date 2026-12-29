@@ -86,6 +86,14 @@ ALIASES = {
     # The CEO signs off as Bahy Aboelezz; People & Culture hold two more of
     # his names, which drags the match below anything safe to automate.
     "bahy aly elsayed aboelez": "bahy@kijamii.com",
+    # Since every timesheet name became the legal name, these two managers are
+    # typed far shorter than the record they mean -- "Emad Mutter" against
+    # "Emad El-din Mohamed Mutter Abdel Khalek Mutter" shares two tokens of
+    # seven, well under anything that should match on its own.
+    # Keys here are the normalised spelling, which squeezes doubled letters:
+    # "Emad Mutter" normalises to "emad muter", "Menna Essam" to "mena esam".
+    "emad muter": "emad.mutter@kijamii.com",
+    "mena esam": "menna.essam@kijamii.com",
 }
 
 
