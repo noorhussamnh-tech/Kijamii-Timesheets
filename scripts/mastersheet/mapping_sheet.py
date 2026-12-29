@@ -346,8 +346,10 @@ q=[]
 teamless=sum(float(e["h"]) for e in entries if not e.get("team"))
 q.append(("Accounts still without a team", round(teamless,2),
   "Most of this is pitch work. A pitch is not a signed client, so it has no account record "
-  "and no team can be attached to it -- that is deliberate, not a fault. Pitches, Applies On "
-  "All and Pwc are the three with no team and no pitch to explain them."))
+  "and no team can be attached to it -- that is deliberate, not a fault. The project type on "
+  "an entry does not settle it either: American Tourister carries 44 hours typed as Campaign "
+  "and is still a pitch, so the label people pick is not evidence a pitch has converted. "
+  "Pitches, Applies On All and Pwc are the three with no team and no pitch behind them."))
 dis=[]
 for name,(team,mkt) in ASSIGNED.items():
     a=acc.get(name)
@@ -362,12 +364,24 @@ q.append(("Accounts where your market and the logged hours disagree", "",
 q.append(("Should an account's market override the entry's?", "",
   "Today it does not — it only fills a blank. You have now set a market per account, so you may "
   "want it to win instead. That is a rule change and it has not been made."))
-live=sum(float(e["h"]) for e in entries
-         if not e.get("team") and not (e.get("ptype") or "").lower().startswith("pitch"))
-q.append(("Live work logged against a pitch", round(live,2),
-  "Most hours with no team are pitches, which is expected: a pitch is not a client yet. "
-  "These are not. They are campaign, calendar, strategy and pop-up hours booked against a "
-  "pitch name, so real delivery is sitting outside every team view. Worth a look."))
+# Internal time is unbilled, not a gap: Noor's instruction on 29 December.
+unbilled=sum(float(e["h"]) for e in entries
+             if not e.get("team") and resolve_account(e["c"], e.get("o"))[0] == "Internal / non-client")
+q.append(("Internal time, unbilled", round(unbilled,2),
+  "All-hands, inductions, interviews, handovers and one-to-ones, typed into the Other box. "
+  "Not client work and not a fault: report it as unbilled hours. It has no team because it "
+  "belongs to no account."))
+# The one shape of blank team that is nobody's intention: the person is staffed, the account
+# is linked, and the two do not meet.
+blocked=[e for e in entries if not e.get("team") and e["ptn"] and e["ctn"] and not e["ovl"]]
+who=collections.Counter()
+for e in blocked:
+    who["%s on %s" % (e["p"], resolve_account(e["c"], e.get("o"))[0])] += float(e["h"])
+q.append(("Hours that can reach no team", round(sum(float(e["h"]) for e in blocked),2),
+  "The person is on a team, the account is linked to a team, and they are not the same team, "
+  "so the hours count in the totals but appear under no team. Not a pitch and not internal "
+  "time -- somebody worked an account their team does not hold: "
+  + "; ".join("%s %.2f h" % (k, v) for k, v in who.most_common(6)) + "."))
 q.append(("Eman Al-Tawab's manager", "",
   "Parked at your request. The Manager column shows the legal name, "
   "'Moustafa Magdy Moustafa Ahmed El Sokaly'."))
