@@ -23,7 +23,7 @@ ASSIGNED = {
  "Arla":("AMCC REG UAE","UAE"), "Suez Canal Bank":("AMCC REG EG","EG"),
  "AUD":("AMCC REG EG","EG"), "Magrabi":("AMCC REG UAE","UAE"),
  "Yoodles":("AMCC REG EG","EG"), "American Tourister":("AMCC REG EG","EG"),
- "Himalaya":("AMCC REG UAE","UAE"), "Dr Beckmann":("AMCC REG EG","UAE"),
+ "Himalaya":("AMCC REG UAE","UAE"), "Dr Beckmann":("AMCC REG UAE","UAE"),
  "Doliprane":("AMCC REG EG","EG"), "ADNOC":("AMCC REG UAE","UAE"),
  "Oxford Brookes":("AMCC REG EG","EG"), "Bepanthen":("AMCC KSA","KSA"),
  "Midea":("AMCC REG EG","EG"), "Al Arabia":("AMCC REG EG","EG"),
@@ -368,9 +368,10 @@ q.append(("Eman Al-Tawab's manager", "",
   "You changed it to 'Mostafa AlSiqilli'. His legal name is 'Moustafa Magdy Moustafa Ahmed El "
   "Sokaly', which is what you asked for everywhere else, so the legal name is what this sheet "
   "shows. Say the word and the Manager column shows short names instead."))
-q.append(("Dr Beckmann", round(acc.get("Dr Beckmann",{}).get("h",0),2),
-  "You assigned team AMCC REG EG but market UAE, and all its hours are logged UAE. "
-  "The team and the market disagree inside your own answer. Which is right?"))
+q.append(("Bepanthen", round(acc.get("Bepanthen",{}).get("h",0),2),
+  "The pitch was worked by the UAE team and the account moves to the Saudi team, so Bepanthen "
+  "is linked to both. The hours already logged are UAE and read as AMCC REG UAE; anything "
+  "logged as KSA from now on reads as AMCC KSA. No decision needed unless that is wrong."))
 nomkt=sum(float(e["h"]) for e in entries if not e["mk"])
 q.append(("Entries with no market at all", round(nomkt,2),
   "Nobody set a market on these. The account's market fills it where there is one; otherwise "
