@@ -39,10 +39,11 @@ ASSIGNED = {
  "Burger King":("AMCC KSA","KSA"), "Baskin Robbins":("AMCC REG UAE","UAE"),
  "Metlife":("AMCC REG EG","EG"), "AT & AAST":("AMCC REG EG","EG"),
  "Bayer Pitch":("AMCC REG KSA","KSA"), "E&":("AMCC REG UAE","UAE"),
+ "Limitless Naturals":("AMCC REG EG","EG"), "Sanofi":("AMCC REG EG","EG"),
 }
 
 # Markets Noor wrote straight onto the Accounts tab on 29 December, with no team beside them.
-NOOR_MKT = {"Limitless Naturals": "EG", "Sanofi": "EG"}
+NOOR_MKT = {}
 
 # The working week each configuration means, in the words a reader needs.
 WEEK={"KSA":"Sun-Thu (KSA)","EG_UAE":"Sun-Thu (EG/UAE)","MON_FRI":"Mon-Fri (EG/UAE)"}
@@ -344,8 +345,9 @@ ws,R=sheet("Open questions",
 q=[]
 teamless=sum(float(e["h"]) for e in entries if not e.get("team"))
 q.append(("Accounts still without a team", round(teamless,2),
-  "Three rows were left blank on the sheet you filled: Pitches, Applies On All and Pwc. "
-  "Until each has a team, its hours stay out of every team and vertical view."))
+  "Most of this is pitch work. A pitch is not a signed client, so it has no account record "
+  "and no team can be attached to it -- that is deliberate, not a fault. Pitches, Applies On "
+  "All and Pwc are the three with no team and no pitch to explain them."))
 dis=[]
 for name,(team,mkt) in ASSIGNED.items():
     a=acc.get(name)
@@ -360,14 +362,15 @@ q.append(("Accounts where your market and the logged hours disagree", "",
 q.append(("Should an account's market override the entry's?", "",
   "Today it does not — it only fills a blank. You have now set a market per account, so you may "
   "want it to win instead. That is a rule change and it has not been made."))
-q.append(("Limitless Naturals and Sanofi", round(sum(acc.get(k,{}).get("h",0) for k in NOOR_MKT),2),
-  "You wrote market EG against both on the Accounts tab. Both are linked to team AMCC REG UAE "
-  "in the database, set from their hours before you answered. By your own rule the team decides "
-  "the market, so EG would mean the team is AMCC REG EG. I have not moved them. Which is right?"))
+live=sum(float(e["h"]) for e in entries
+         if not e.get("team") and not (e.get("ptype") or "").lower().startswith("pitch"))
+q.append(("Live work logged against a pitch", round(live,2),
+  "Most hours with no team are pitches, which is expected: a pitch is not a client yet. "
+  "These are not. They are campaign, calendar, strategy and pop-up hours booked against a "
+  "pitch name, so real delivery is sitting outside every team view. Worth a look."))
 q.append(("Eman Al-Tawab's manager", "",
-  "You changed it to 'Mostafa AlSiqilli'. His legal name is 'Moustafa Magdy Moustafa Ahmed El "
-  "Sokaly', which is what you asked for everywhere else, so the legal name is what this sheet "
-  "shows. Say the word and the Manager column shows short names instead."))
+  "Parked at your request. The Manager column shows the legal name, "
+  "'Moustafa Magdy Moustafa Ahmed El Sokaly'."))
 q.append(("Bepanthen", round(acc.get("Bepanthen",{}).get("h",0),2),
   "The pitch was worked by the UAE team and the account moves to the Saudi team, so Bepanthen "
   "is linked to both. The hours already logged are UAE and read as AMCC REG UAE; anything "

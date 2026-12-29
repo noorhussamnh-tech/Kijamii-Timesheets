@@ -25,6 +25,7 @@ ent as (
          nullif(btrim(x.client_other), '')               as o,
          x.market::text                                  as mk,
          tm.name                                         as team,
+         x.project_type                                  as ptype,
          x.status::text                                  as st,
          x.work_type::text                               as wt,
          x.hours                                         as h,
